@@ -111,6 +111,17 @@ body {
   display: block;
 }
 
+/* GitHub stat cards bake their colours in at request time, so each theme gets
+   its own image and CSS picks the right one. Same approach as the icons. */
+.gh-card-light,
+:root[data-theme="light"] .gh-card-dark {
+  display: none;
+}
+
+:root[data-theme="light"] .gh-card-light {
+  display: block;
+}
+
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;

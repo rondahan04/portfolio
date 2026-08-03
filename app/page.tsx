@@ -3,6 +3,7 @@ import { site, skills } from "@/content/site";
 import { ProjectCard } from "@/components/project-card";
 import { ScrollHero } from "@/components/scroll-hero";
 import { Reveal } from "@/components/reveal";
+import { GitHubStats } from "@/components/github-stats";
 
 export default function Home() {
   return (
@@ -97,6 +98,8 @@ export default function Home() {
                 </dl>
               </div>
             </div>
+
+            <GitHubStats />
           </Reveal>
         </div>
       </section>
