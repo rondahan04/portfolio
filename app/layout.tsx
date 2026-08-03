@@ -24,6 +24,9 @@ export const metadata: Metadata = {
   },
   description: site.tagline,
   authors: [{ name: site.name, url: site.github }],
+  // Emits <link rel="canonical">. Without it the apex and www versions of a
+  // page look like two documents to a crawler.
+  alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     siteName: site.name,

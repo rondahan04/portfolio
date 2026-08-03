@@ -5,9 +5,12 @@ export const site = {
   email: "ron.dahan04@gmail.com",
   github: "https://github.com/rondahan04",
   githubHandle: "rondahan04",
-  /** Canonical origin. Drives metadataBase, so OG and Twitter card images
-      resolve to absolute URLs when the site is shared. */
-  url: "https://rondahan.com",
+  /**
+   * Canonical origin. Must match what the host actually serves: Vercel
+   * redirects the apex to www, so www is canonical and metadataBase has to
+   * agree or every absolute metadata URL points at a 308.
+   */
+  url: "https://www.rondahan.com",
   /**
    * Public path to the CV, e.g. "/ron-dahan-cv.pdf" once the file is in
    * /public. Null renders a "TBA" chip in the About section instead of a
