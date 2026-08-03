@@ -7,6 +7,12 @@ export const site = {
   githubHandle: "rondahan04",
   // Set this once you buy a domain - it's used for OG image URLs.
   url: "https://rondahan.dev",
+  /**
+   * Public path to the CV, e.g. "/ron-dahan-cv.pdf" once the file is in
+   * /public. Null renders a "TBA" chip in the About section instead of a
+   * dead link.
+   */
+  cvHref: null as string | null,
   tagline:
     "I build systems that survive contact with the real world - flaky sites, noisy video, unreliable APIs.",
   intro: [

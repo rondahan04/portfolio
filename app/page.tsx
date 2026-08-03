@@ -56,6 +56,27 @@ export default function Home() {
                     </p>
                   ))}
                 </div>
+
+                {/* CV: a real download once site.cvHref points at a file,
+                    a clearly-marked placeholder until then. */}
+                <div className="mt-8">
+                  {site.cvHref ? (
+                    <a
+                      href={site.cvHref}
+                      className="inline-flex items-center gap-2 rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium text-foreground transition-colors hover:border-border-strong hover:bg-surface-2"
+                    >
+                      Download CV
+                      <span aria-hidden="true">↓</span>
+                    </a>
+                  ) : (
+                    <p className="inline-flex items-center gap-2.5 rounded-lg border border-dashed border-border px-4 py-2 text-sm text-muted">
+                      CV
+                      <span className="rounded bg-surface-2 px-1.5 py-0.5 font-mono text-[0.65rem] uppercase tracking-wider text-accent">
+                        TBA
+                      </span>
+                    </p>
+                  )}
+                </div>
               </div>
 
               <div className="md:pt-3">

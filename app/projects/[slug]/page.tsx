@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getProject, projects } from "@/content/projects";
 import { ProjectMedia } from "@/components/project-media";
+import { GitHubMark } from "@/components/github-mark";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -86,8 +87,9 @@ export default async function ProjectPage({ params }: Props) {
                   href={link.href}
                   target="_blank"
                   rel="noreferrer noopener"
-                  className="rounded-lg border border-border px-4 py-2 text-sm font-medium text-foreground transition-colors hover:border-border-strong hover:bg-surface"
+                  className="inline-flex items-center gap-2 rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium text-foreground transition-colors hover:border-border-strong hover:bg-surface-2"
                 >
+                  <GitHubMark />
                   {link.label}
                   <span className="sr-only"> (opens in a new tab)</span>
                 </a>

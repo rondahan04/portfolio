@@ -3,6 +3,8 @@ export type Link = {
   href: string;
 };
 
+const GH = "https://github.com/rondahan04";
+
 /** One beat of an ordered explanation. Title carries the point, text the detail. */
 export type Step = {
   title: string;
@@ -139,6 +141,8 @@ export const projects: Project[] = [
       { path: "web/", note: "Next.js UI: results, timeline, trust badges" },
     ],
 
+    links: [{ label: "Repo", href: `${GH}/shopping_websites_scraper` }],
+
     cover: {
       src: "/projects/scrapegoat-logo.webp",
       alt: "ScrapeGoat logo",
@@ -236,6 +240,8 @@ export const projects: Project[] = [
       { path: "extract_frames.py", note: "Pulls evenly spaced frames for labelling" },
       { path: "web/", note: "React recap site, charts the score CSV" },
     ],
+
+    links: [{ label: "Repo", href: `${GH}/TableTennisAnalyzer` }],
 
     // Media pending. Annotated stills and the walkthrough clip go here.
 
@@ -354,6 +360,12 @@ export const projects: Project[] = [
       },
     ],
 
+    // Two repos: the game came first, the AI is built on top of a copy of it.
+    links: [
+      { label: "Game repo", href: `${GH}/icy_tower` },
+      { label: "AI repo", href: `${GH}/icy_neural_network` },
+    ],
+
     cover: {
       kind: "video",
       src: "/video/icytower-training.mp4",
@@ -468,6 +480,8 @@ export const projects: Project[] = [
       { path: "design-system/", note: "Tokens and layout rules for every screen" },
     ],
 
+    links: [{ label: "Repo", href: `${GH}/PlantAI` }],
+
     cover: {
       src: "/projects/plantai-sick-plant.webp",
       alt: "A monstera with damaged, yellowing leaves, the kind of photo the app diagnoses",
@@ -567,6 +581,11 @@ export const projects: Project[] = [
         path: "Parser.js",
         note: "Unwraps the Amadeus response, adds airline names",
       },
+    ],
+
+    links: [
+      { label: "Grocery Bot repo", href: `${GH}/Grocery-Bot` },
+      { label: "Flight Monitor repo", href: `${GH}/n8n_Flight_Agent` },
     ],
 
     cover: {
