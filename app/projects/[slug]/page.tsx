@@ -165,6 +165,44 @@ export default async function ProjectPage({ params }: Props) {
           </section>
         ) : null}
 
+        {/* Repo layout */}
+        {project.structure && project.structure.length > 0 ? (
+          <section className="mt-16 border-t border-border pt-10">
+            <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">
+              How the repo is laid out
+            </h2>
+            <p className="mt-3 max-w-prose leading-relaxed text-muted">
+              Roughly the order you&apos;d read it in: entry point first, then the
+              parts doing the work.
+            </p>
+
+            <ul className="mt-6 divide-y divide-border overflow-hidden rounded-xl border border-border bg-surface">
+              {project.structure.map((entry, i) => {
+                const prev = project.structure?.[i - 1];
+                const startsGroup = entry.group && entry.group !== prev?.group;
+
+                return (
+                  <li key={`${entry.group ?? ""}-${entry.path}`}>
+                    {startsGroup ? (
+                      <p className="border-b border-border bg-surface-2 px-4 py-2 font-mono text-[0.7rem] uppercase tracking-[0.16em] text-accent">
+                        {entry.group}
+                      </p>
+                    ) : null}
+                    <div className="flex flex-col gap-1 px-4 py-3 sm:flex-row sm:items-baseline sm:gap-5">
+                      <code className="shrink-0 font-mono text-sm text-foreground sm:w-56">
+                        {entry.path}
+                      </code>
+                      <span className="text-sm leading-relaxed text-muted">
+                        {entry.note}
+                      </span>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ) : null}
+
         {/* Stack */}
         <section className="mt-16 border-t border-border pt-10">
           <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">

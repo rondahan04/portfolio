@@ -5,13 +5,13 @@ export const site = {
   email: "ron.dahan04@gmail.com",
   github: "https://github.com/rondahan04",
   githubHandle: "rondahan04",
-  // Set this once you buy a domain — it's used for OG image URLs.
+  // Set this once you buy a domain - it's used for OG image URLs.
   url: "https://rondahan.dev",
   tagline:
-    "I build systems that survive contact with the real world — flaky sites, noisy video, unreliable APIs.",
+    "I build systems that survive contact with the real world - flaky sites, noisy video, unreliable APIs.",
   intro: [
     "I'm a software engineer who likes the messy half of the problem: the retailer that blocks your scraper, the video with a scoreboard you have to read with OCR, the API that times out before your job finishes.",
-    "Most of what's here started as a question I couldn't answer by reading — can a genetic algorithm learn a platformer with 403 parameters? can you get a usable price comparison out of four hostile websites? — and turned into something that runs.",
+    "Most of what's here started as a question I couldn't answer by reading. Can a genetic algorithm learn to play a platformer? Can you get a usable price comparison out of four websites that don't want to give you one? Each one turned into something that runs.",
   ],
 } as const;
 

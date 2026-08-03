@@ -11,7 +11,7 @@ import { site } from "@/content/site";
  * problem statements, and the resolve.
  *
  * Progress is written to CSS custom properties on the sticky node inside a
- * rAF loop. React never re-renders during the scroll — the only thing that
+ * rAF loop. React never re-renders during the scroll - the only thing that
  * changes per frame is a handful of custom properties, so the whole sequence
  * stays on the compositor.
  *
@@ -21,22 +21,28 @@ import { site } from "@/content/site";
 
 const BEATS = [
   {
-    tag: "01 / scraping",
-    line: "Sites that fight back.",
+    tag: "01 / scrapegoat",
+    line: "Live price comparison.",
     detail:
-      "Four retailers, four different defences. A scraper with one strategy works on one of them.",
+      "Searches Amazon, Best Buy, Walmart and Newegg at once and returns the price, rating and review count from each.",
   },
   {
-    tag: "02 / vision",
-    line: "Video nobody labelled.",
+    tag: "02 / table tennis analyzer",
+    line: "Match analytics from video.",
     detail:
-      "A ball a few pixels wide, moving fast enough to blur. No off-the-shelf model finds it.",
+      "Tracks both players and the ball through broadcast footage, reads the scoreboard, and returns a score chart and a position heatmap.",
   },
   {
-    tag: "03 / systems",
-    line: "Jobs longer than a timeout.",
+    tag: "03 / icy tower",
+    line: "A platformer, and an AI that plays it.",
     detail:
-      "Ninety seconds of work behind a connection that gives up at thirty.",
+      "A browser game built without an engine, then a neural network evolved to climb it. Also playable with your hands over a webcam.",
+  },
+  {
+    tag: "04 / plantai",
+    line: "Plant diagnosis from a photo.",
+    detail:
+      "Identifies the species, works out what is wrong with it, and writes a treatment plan. React Native, still in progress.",
   },
 ];
 
@@ -48,11 +54,11 @@ function ramp(p: number, a: number, b: number) {
 }
 
 /* Beat timing, as fractions of total scroll through the track.
-   Every handoff is butt-jointed — one window's fall ends exactly where the
-   next one's rise begins — so the stage is never blank mid-sequence.
+   Every handoff is butt-jointed - one window's fall ends exactly where the
+   next one's rise begins - so the stage is never blank mid-sequence.
    Derive downstream values from these; do not hand-write the boundaries. */
-const FIRST = 0.22; // where beat 0 begins
-const SPAN = 0.2; // slice per beat, fade-in through fade-out
+const FIRST = 0.14; // where beat 0 begins
+const SPAN = 0.19; // slice per beat, fade-in through fade-out
 const FADE = 0.022; // rise / fall duration
 
 /* The fall must finish exactly as the next slice starts. Deriving HOLD from
@@ -94,17 +100,18 @@ export function ScrollHero() {
       // Every layer shares one optical slot, so two layers visible at once
       // reads as garbage. Each window closes before the next one opens.
       //
-      // Fades are deliberately short relative to the holds — most of a beat's
+      // Fades are deliberately short relative to the holds - most of a beat's
       // slice is spent fully legible, not mid-transition.
       //
       // Handoffs are butt-jointed: each fall ends exactly where the next rise
       // begins, so there is never a frame of empty hero between beats.
       //
-      //   name   ██████░░                                   out at .22
-      //   beat0          ░███████░                          .22 – .42
-      //   beat1                   ░███████░                 .42 – .62
-      //   beat2                            ░███████░        .62 – .82
-      //   resolve                                  ░███████ .82 –
+      //   name   ███░░                                      out at .14
+      //   beat0       ░█████░                               .14 - .33
+      //   beat1             ░█████░                         .33 - .52
+      //   beat2                   ░█████░                   .52 - .71
+      //   beat3                         ░█████░             .71 - .90
+      //   resolve                              ░██████      .90 -
       // The name is clear of the stage exactly when the first beat starts.
       stage.style.setProperty(
         "--name-out",
@@ -166,7 +173,7 @@ export function ScrollHero() {
         <div className="hero-backdrop" aria-hidden="true" />
 
         <div className="hero-layers relative mx-auto w-full max-w-5xl px-5 sm:px-8">
-          {/* Beat 0 — the name */}
+          {/* Beat 0 - the name */}
           <div className="hero-name">
             <p className="mb-6 inline-flex items-center gap-2.5 rounded-full border border-border bg-surface/80 px-3.5 py-1.5 font-mono text-xs text-muted backdrop-blur">
               <span
@@ -185,7 +192,7 @@ export function ScrollHero() {
             </p>
           </div>
 
-          {/* Beats 1..3 — the problems */}
+          {/* Beats 1..3 - the problems */}
           <div className="hero-beats" aria-hidden="true">
             {BEATS.map((beat, i) => (
               <div
@@ -206,10 +213,10 @@ export function ScrollHero() {
             ))}
           </div>
 
-          {/* Beat 4 — resolve */}
+          {/* Beat 4 - resolve */}
           <div className="hero-resolve">
             <p className="font-mono text-xs uppercase tracking-[0.18em] text-accent">
-              04 / so
+              and one more, plus the person who built them
             </p>
             <p className="mt-4 max-w-3xl text-[clamp(1.9rem,6.5vw,4.25rem)] font-semibold leading-[1.05] tracking-[-0.03em]">
               {site.role}.

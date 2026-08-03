@@ -89,11 +89,13 @@ body {
   --b0: 0;
   --b1: 0;
   --b2: 0;
+  --b3: 0;
   /* Zoom position within each beat's slice. 0.5 keeps an un-driven stage at
      natural size, which is what the reduced-motion path wants. */
   --z0: 0.5;
   --z1: 0.5;
   --z2: 0.5;
+  --z3: 0.5;
   --resolve: 0;
 
   /* Total scale travel per beat, centred on 1. Growth is rightward from the
@@ -114,7 +116,7 @@ body {
    and keeps growing as it leaves, so the sequence reads as moving forward
    through the text rather than sliding it around.
 
-   Origin is the left edge because the type is left-aligned — scaling from the
+   Origin is the left edge because the type is left-aligned - scaling from the
    centre would drift the first character off the left of the viewport at the
    large end of the range. */
 .hero-name,
@@ -131,7 +133,7 @@ body {
 }
 
 /* Every layer occupies the same grid cell, so they stack without absolute
-   positioning — which means they inherit the container's padding and
+   positioning - which means they inherit the container's padding and
    max-width instead of escaping to the padding box. */
 .hero-layers {
   display: grid;
@@ -171,10 +173,14 @@ body {
   --beat: var(--b2);
   --z: var(--z2);
 }
+.hero-beat:nth-child(4) {
+  --beat: var(--b3);
+  --z: var(--z3);
+}
 
 .hero-resolve {
   opacity: var(--resolve);
-  /* Settles at 1x rather than overshooting — this one is a destination, not
+  /* Settles at 1x rather than overshooting - this one is a destination, not
      a beat being passed through, and the CTAs must stop moving to be clicked. */
   transform: translate3d(0, 0, 0) scale(calc(0.9 + var(--resolve) * 0.1));
   will-change: transform, opacity;

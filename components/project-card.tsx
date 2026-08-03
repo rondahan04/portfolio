@@ -64,7 +64,7 @@ export function ProjectCard({ project, index }: { project: Project; index: numbe
               </div>
 
               <p className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-foreground">
-                Read the case study
+                See the full project
                 <span
                   aria-hidden="true"
                   className="transition-transform duration-300 group-hover:translate-x-1"

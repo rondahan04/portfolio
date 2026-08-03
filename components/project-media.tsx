@@ -31,7 +31,7 @@ function usePrefersReducedMotion() {
 /**
  * Renders a Media entry as either an image or a looping video.
  *
- * Videos autoplay muted and only while on screen — an IntersectionObserver
+ * Videos autoplay muted and only while on screen - an IntersectionObserver
  * pauses anything scrolled out of view so a page with several clips doesn't
  * decode all of them at once. Under prefers-reduced-motion the video never
  * plays; the poster frame stands in, and native controls let the user start
