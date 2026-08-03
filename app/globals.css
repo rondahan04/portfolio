@@ -70,6 +70,135 @@ body {
   border-radius: 4px;
 }
 
+/* ── Scroll-driven hero ─────────────────────────────────────────
+   The stage exposes --p (0..1 scroll progress) plus per-beat opacity
+   values. Everything below is a pure function of those properties, so a
+   frame costs one custom-property write and a compositor pass. */
+
+.scroll-hero {
+  /* Track length sets how much scrolling the sequence takes. */
+  height: 460svh;
+}
+
+.scroll-hero-stage {
+  --p: 0;
+  --name-out: 0;
+  --b0: 0;
+  --b1: 0;
+  --b2: 0;
+  --resolve: 0;
+}
+
+.hero-name {
+  opacity: calc(1 - var(--name-out));
+  transform: translate3d(0, calc(var(--name-out) * -3.5rem), 0)
+    scale(calc(1 - var(--name-out) * 0.08));
+  transform-origin: left center;
+  will-change: transform, opacity;
+}
+
+/* Every layer occupies the same grid cell, so they stack without absolute
+   positioning — which means they inherit the container's padding and
+   max-width instead of escaping to the padding box. */
+.hero-layers {
+  display: grid;
+}
+
+.hero-layers > * {
+  grid-area: 1 / 1;
+  align-self: center;
+}
+
+.hero-beats {
+  display: grid;
+}
+
+.hero-beat {
+  grid-area: 1 / 1;
+  align-self: center;
+  opacity: var(--beat, 0);
+  transform: translate3d(0, calc((1 - var(--beat, 0)) * 2rem), 0);
+  will-change: transform, opacity;
+}
+
+.hero-beat:nth-child(1) {
+  --beat: var(--b0);
+}
+.hero-beat:nth-child(2) {
+  --beat: var(--b1);
+}
+.hero-beat:nth-child(3) {
+  --beat: var(--b2);
+}
+
+.hero-resolve {
+  opacity: var(--resolve);
+  transform: translate3d(0, calc((1 - var(--resolve)) * 2rem), 0);
+  will-change: transform, opacity;
+  /* Invisible CTAs must not swallow clicks aimed at the layer beneath.
+     The stage flips data-live once the resolve is actually readable. */
+  pointer-events: none;
+}
+
+.scroll-hero-stage[data-live="true"] .hero-resolve {
+  pointer-events: auto;
+}
+
+/* Same reasoning in reverse: once the resolve is up, the name underneath
+   is invisible and must stop taking clicks. */
+.scroll-hero-stage[data-live="true"] .hero-name {
+  pointer-events: none;
+}
+
+.hero-rail-fill {
+  width: calc(var(--p) * 100%);
+}
+
+/* Reduced motion: no pinning, no transforms. One screen, everything at rest,
+   beats laid out as a readable list. */
+@media (prefers-reduced-motion: reduce) {
+  .scroll-hero {
+    height: auto;
+  }
+
+  .scroll-hero-stage {
+    position: static;
+    height: auto;
+    padding-block: 5rem;
+  }
+
+  .hero-layers,
+  .hero-beats {
+    display: block;
+  }
+
+  .hero-layers > *,
+  .hero-beat {
+    grid-area: auto;
+  }
+
+  .hero-name,
+  .hero-beat,
+  .hero-resolve {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+
+  .hero-beat + .hero-beat,
+  .hero-beats,
+  .hero-resolve {
+    margin-block-start: 3.5rem;
+  }
+
+  /* Nothing is driven by scroll here, so the cue and the progress rail
+     would both be lying. */
+  .hero-rail,
+  .hero-scroll-cue {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -78,5 +207,28 @@ body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* ── Scroll reveal ──────────────────────────────────────────────
+   Applied by IntersectionObserver; falls back to fully visible if JS
+   never runs, because the base state is set only after hydration. */
+.reveal {
+  opacity: 0;
+  transform: translate3d(0, 1.25rem, 0);
+  transition:
+    opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.reveal[data-shown="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
   }
 }

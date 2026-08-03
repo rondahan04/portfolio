@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getProject, projects } from "@/content/projects";
+import { ProjectMedia } from "@/components/project-media";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -145,23 +145,17 @@ export default async function ProjectPage({ params }: Props) {
             </h2>
             <div className="mt-6 space-y-8">
               {project.media.map((item) => (
-                <figure key={item.src}>
-                  <div
-                    className={`overflow-hidden rounded-lg border border-border ${
-                      item.light ? "bg-white" : "bg-surface-2"
-                    }`}
-                  >
-                    <Image
-                      src={item.src}
-                      alt={item.alt}
-                      width={1400}
-                      height={900}
+                <figure key={`${item.src}-${item.caption ?? ""}`}>
+                  <div className="overflow-hidden rounded-xl border border-border bg-surface-2">
+                    <ProjectMedia
+                      media={item}
+                      controls={item.kind === "video"}
                       sizes="(max-width: 768px) 100vw, 48rem"
                       className="h-auto w-full object-contain"
                     />
                   </div>
                   {item.caption ? (
-                    <figcaption className="mt-2.5 text-sm text-muted">
+                    <figcaption className="mt-3 text-sm leading-relaxed text-muted">
                       {item.caption}
                     </figcaption>
                   ) : null}

@@ -1,109 +1,94 @@
 import { projects } from "@/content/projects";
 import { site, skills } from "@/content/site";
 import { ProjectCard } from "@/components/project-card";
+import { ScrollHero } from "@/components/scroll-hero";
+import { Reveal } from "@/components/reveal";
 
 export default function Home() {
   return (
     <>
-      {/* ── Hero ───────────────────────────────────────────── */}
-      <section className="relative overflow-hidden border-b border-border">
-        <div className="hero-backdrop" aria-hidden="true" />
-        <div className="relative mx-auto max-w-5xl px-5 pb-20 pt-20 sm:px-8 sm:pb-28 sm:pt-28">
-          <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1 font-mono text-xs text-muted">
-            <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
-            Open to full-stack roles
-          </p>
-
-          <h1 className="max-w-3xl text-4xl font-semibold leading-[1.1] tracking-tight sm:text-6xl">
-            {site.name}
-            <span className="block text-muted">{site.role}</span>
-          </h1>
-
-          <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted-strong sm:text-xl">
-            {site.tagline}
-          </p>
-
-          <div className="mt-9 flex flex-wrap items-center gap-3">
-            <a
-              href="#work"
-              className="rounded-lg bg-foreground px-5 py-2.5 text-sm font-medium text-background transition-opacity hover:opacity-90"
-            >
-              See the work
-            </a>
-            <a
-              href={`mailto:${site.email}`}
-              className="rounded-lg border border-border px-5 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-border-strong hover:bg-surface"
-            >
-              Get in touch
-            </a>
-          </div>
-        </div>
-      </section>
+      <ScrollHero />
 
       {/* ── Work ───────────────────────────────────────────── */}
-      <section id="work" className="scroll-mt-16 border-b border-border">
-        <div className="mx-auto max-w-5xl px-5 py-16 sm:px-8 sm:py-24">
-          <div className="mb-10 flex items-baseline justify-between gap-4">
-            <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-              Selected work
-            </h2>
-            <p className="font-mono text-xs text-muted">{projects.length} projects</p>
-          </div>
+      <section id="work" className="scroll-mt-16 border-t border-border">
+        <div className="mx-auto max-w-5xl px-5 py-20 sm:px-8 sm:py-28">
+          <Reveal>
+            <div className="mb-12 flex items-baseline justify-between gap-4 border-b border-border pb-5">
+              <h2 className="text-2xl font-semibold tracking-[-0.02em] sm:text-4xl">
+                Selected work
+              </h2>
+              <p className="font-mono text-xs tabular-nums text-muted">
+                {String(projects.length).padStart(2, "0")}
+              </p>
+            </div>
+          </Reveal>
 
-          <div className="flex flex-col gap-5">
+          <div className="flex flex-col gap-6">
             {projects.map((project, i) => (
-              <ProjectCard key={project.slug} project={project} index={i} />
+              <Reveal key={project.slug} delay={i === 0 ? 0 : 60}>
+                <ProjectCard project={project} index={i} />
+              </Reveal>
             ))}
           </div>
         </div>
       </section>
 
       {/* ── About + skills ─────────────────────────────────── */}
-      <section id="about" className="scroll-mt-16 border-b border-border">
-        <div className="mx-auto max-w-5xl px-5 py-16 sm:px-8 sm:py-24">
-          <div className="grid gap-12 md:grid-cols-[minmax(0,1fr)_minmax(0,18rem)] md:gap-16">
-            <div>
-              <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">About</h2>
-              <div className="mt-6 space-y-4">
-                {site.intro.map((para) => (
-                  <p key={para} className="leading-relaxed text-muted-strong">
-                    {para}
-                  </p>
-                ))}
+      <section id="about" className="scroll-mt-16 border-t border-border">
+        <div className="mx-auto max-w-5xl px-5 py-20 sm:px-8 sm:py-28">
+          <Reveal>
+            <div className="grid gap-12 md:grid-cols-[minmax(0,1fr)_minmax(0,17rem)] md:gap-20">
+              <div>
+                <h2 className="text-2xl font-semibold tracking-[-0.02em] sm:text-4xl">
+                  About
+                </h2>
+                <div className="mt-7 space-y-5">
+                  {site.intro.map((para) => (
+                    <p
+                      key={para}
+                      className="max-w-prose text-[1.05rem] leading-[1.7] text-muted-strong"
+                    >
+                      {para}
+                    </p>
+                  ))}
+                </div>
+              </div>
+
+              <div className="md:pt-3">
+                <h3 className="font-mono text-xs uppercase tracking-[0.18em] text-muted">
+                  Toolkit
+                </h3>
+                <dl className="mt-6 space-y-5">
+                  {skills.map((group) => (
+                    <div key={group.label}>
+                      <dt className="text-sm font-medium text-foreground">
+                        {group.label}
+                      </dt>
+                      <dd className="mt-1.5 text-sm leading-relaxed text-muted">
+                        {group.items.join(" · ")}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
               </div>
             </div>
-
-            <div>
-              <h3 className="font-mono text-xs uppercase tracking-wider text-muted">
-                Toolkit
-              </h3>
-              <dl className="mt-5 space-y-5">
-                {skills.map((group) => (
-                  <div key={group.label}>
-                    <dt className="text-sm font-medium text-foreground">{group.label}</dt>
-                    <dd className="mt-1.5 text-sm leading-relaxed text-muted">
-                      {group.items.join(" · ")}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
-          </div>
+          </Reveal>
         </div>
       </section>
 
       {/* ── Contact ────────────────────────────────────────── */}
-      <section id="contact" className="scroll-mt-16">
-        <div className="mx-auto max-w-5xl px-5 py-16 sm:px-8 sm:py-24">
-          <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+      <section id="contact" className="scroll-mt-16 border-t border-border">
+        <div className="mx-auto max-w-5xl px-5 py-20 sm:px-8 sm:py-28">
+          <Reveal>
+          <h2 className="text-3xl font-semibold tracking-[-0.03em] sm:text-6xl">
             Get in touch
           </h2>
-          <p className="mt-4 max-w-xl leading-relaxed text-muted-strong">
+          <p className="mt-5 max-w-xl text-[1.05rem] leading-[1.7] text-muted-strong">
             I&apos;m looking for full-stack engineering roles. If something here is
             relevant to what you&apos;re building, I&apos;d like to hear about it.
           </p>
 
-          <div className="mt-8 flex flex-wrap gap-3">
+          <div className="mt-9 flex flex-wrap gap-3">
             <a
               href={`mailto:${site.email}`}
               className="rounded-lg bg-foreground px-5 py-2.5 text-sm font-medium text-background transition-opacity hover:opacity-90"
@@ -120,6 +105,7 @@ export default function Home() {
               <span className="sr-only"> (opens in a new tab)</span>
             </a>
           </div>
+          </Reveal>
         </div>
       </section>
     </>

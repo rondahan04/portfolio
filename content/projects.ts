@@ -10,12 +10,13 @@ export type Section = {
 };
 
 export type Media = {
+  kind?: "image" | "video";
   src: string;
+  /** Video only: still frame shown before playback and under reduced-motion. */
+  poster?: string;
   alt: string;
   caption?: string;
-  /** Rendered on a light card — charts and diagrams read better on white. */
-  light?: boolean;
-  /** Logos and icons must not be cropped. Defaults to "cover". */
+  /** Logos and diagrams must not be cropped. Defaults to "cover". */
   fit?: "contain" | "cover";
 };
 
@@ -59,7 +60,6 @@ export const projects: Project[] = [
     cover: {
       src: "/projects/scrapegoat-logo.webp",
       alt: "ScrapeGoat logo",
-      light: true,
       fit: "contain",
     },
     stack: [
@@ -143,26 +143,7 @@ export const projects: Project[] = [
       { value: "~3.5k", label: "lines of code" },
       { value: "0", label: "manual tagging required" },
     ],
-    cover: {
-      src: "/projects/tt-heatmap.webp",
-      alt: "Player position heatmap generated from a match video",
-      light: true,
-      fit: "contain",
-    },
-    media: [
-      {
-        src: "/projects/tt-score-chart.webp",
-        alt: "Match score progression chart reconstructed from scoreboard OCR",
-        caption: "Score progression, reconstructed from the on-screen scoreboard by OCR — no manual input.",
-        light: true,
-      },
-      {
-        src: "/projects/tt-heatmap.webp",
-        alt: "Player position heatmap",
-        caption: "Where each player actually stood, aggregated over the whole match.",
-        light: true,
-      },
-    ],
+    // Media pending — annotated stills and the walkthrough clip go here.
     stack: [
       { label: "Vision", items: ["Ultralytics YOLOv8", "OpenCV", "EasyOCR"] },
       { label: "Data", items: ["NumPy", "SciPy", "Matplotlib", "Roboflow"] },
@@ -218,19 +199,25 @@ export const projects: Project[] = [
       { value: "2,000", label: "generations trained" },
     ],
     cover: {
-      src: "/projects/icytower-characters.webp",
-      alt: "Icy Tower character selection screen",
+      kind: "video",
+      src: "/video/icytower-training.mp4",
+      poster: "/video/icytower-training-poster.webp",
+      alt: "Training run: fitness and best-floor curves climbing on the left, the AI playing the game on the right",
     },
     media: [
       {
-        src: "/projects/icytower-gameplay.webp",
-        alt: "Gameplay screenshot showing the endless tower and score HUD",
-        caption: "Endless tower with recycled platforms. Floor and score track in the HUD.",
+        kind: "video",
+        src: "/video/icytower-training.mp4",
+        poster: "/video/icytower-training-poster.webp",
+        alt: "Split screen showing generation-by-generation training curves alongside the agent playing",
+        caption:
+          "One run, both halves of the project: fitness and best-floor per generation on the left, the evolved agent playing the browser game on the right. Floor 8 at generation 500, floor 130 by 2,000.",
       },
       {
         src: "/projects/icytower-characters.webp",
         alt: "Character selection screen with locked and unlockable characters",
-        caption: "Character select. Coins earned in-run unlock characters and cosmetic packs, persisted to localStorage.",
+        caption:
+          "Character select. Coins earned in-run unlock characters and cosmetic packs, persisted to localStorage.",
       },
     ],
     stack: [
@@ -394,7 +381,6 @@ export const projects: Project[] = [
     cover: {
       src: "/projects/n8n-flight-workflow.webp",
       alt: "The n8n workflow graph for the flight price monitor",
-      light: true,
       fit: "contain",
     },
     media: [
@@ -402,13 +388,13 @@ export const projects: Project[] = [
         src: "/projects/n8n-grocery-workflow.webp",
         alt: "Grocery bot workflow graph in n8n",
         caption: "Grocery Bot — Telegram trigger through command parsing to Postgres.",
-        light: true,
+        fit: "contain",
       },
       {
         src: "/projects/n8n-flight-workflow.webp",
         alt: "Flight price monitor workflow graph in n8n",
         caption: "Flight monitor — sheet read, date fan-out, Amadeus search, diff against last run.",
-        light: true,
+        fit: "contain",
       },
     ],
     stack: [
