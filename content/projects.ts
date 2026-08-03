@@ -3,10 +3,12 @@ export type Link = {
   href: string;
 };
 
-export type Section = {
-  heading: string;
-  body: string[];
-  bullets?: { title: string; text: string }[];
+/** One beat of an ordered explanation. Title carries the point, text the detail. */
+export type Step = {
+  title: string;
+  text: string;
+  /** Splits a flow that spans two systems, e.g. two separate bots. */
+  group?: string;
 };
 
 export type Media = {
@@ -33,12 +35,18 @@ export type Project = {
   title: string;
   /** Shown under the title everywhere. One line, concrete. */
   tagline: string;
-  /** 1-2 sentences for the card. What it does, from the user's side. */
+  /** 1-2 sentences for the card and for page metadata. */
   summary: string;
   year: string;
   status?: "Work in progress";
   /** Short labels on the card. Keep to 4. */
   tags: string[];
+  /** 2-3 sentences opening the detail page. Plain description, no story. */
+  what: string;
+  /** Ordered walk through the system, start to finish. */
+  architecture: Step[];
+  /** The decisions worth defending: why this tool, why this approach. */
+  techNotes: Step[];
   stack: { label: string; items: string[] }[];
   /** Headline numbers for the card + detail page. Max 3. */
   metrics?: { value: string; label: string }[];
@@ -51,8 +59,7 @@ export type Project = {
   cover?: Media;
   media?: Media[];
   links?: Link[];
-  sections: Section[];
-  /** Said plainly, in my own voice. Recruiters trust a portfolio that admits limits. */
+  /** Said plainly. A portfolio that admits limits reads as more credible. */
   honestly: string;
 };
 
@@ -63,14 +70,64 @@ export const projects: Project[] = [
     title: "ScrapeGoat",
     tagline: "Live price comparison across four retailers that actively block scrapers",
     summary:
-      "Type a product name and get the price, rating, and review count from Amazon, Best Buy, Walmart, and Newegg side by side - pulled live, not from a stale database.",
+      "Type a product name and get the price, rating, and review count from Amazon, Best Buy, Walmart, and Newegg side by side, pulled live rather than from a stale database.",
     year: "2026",
     tags: ["Python", "FastAPI", "Playwright", "Next.js"],
+
+    what: "Type a product name and ScrapeGoat searches Amazon, Best Buy, Walmart and Newegg at the same time, then shows the price, rating and review count from each one side by side. Everything is fetched live at the moment you ask, not read out of a cached database. Every result also carries the method that produced it and a trust score, so a solid number is distinguishable from a shaky one.",
+
+    architecture: [
+      {
+        title: "Submit a job, do not block",
+        text: "A full run takes 30 to 90 seconds, longer than a browser will hold a request open. The FastAPI layer creates a job, returns an ID straight away, and the frontend polls it.",
+      },
+      {
+        title: "Fan out across retailers",
+        text: "The orchestrator runs all four sites in parallel threads rather than in sequence, so total time is the slowest site instead of the sum of all four.",
+      },
+      {
+        title: "Extract with a four-stage fallback",
+        text: "Per site, strategies fire cheapest first and each only runs if the previous returned nothing: httpx + BeautifulSoup, then Playwright, then LLM text extraction, then Firecrawl.",
+      },
+      {
+        title: "Match the right product",
+        text: "rapidfuzz shortlists candidates by title similarity, then a second LLM pass checks the candidate really is the same product and rejects cases, cables and bundles.",
+      },
+      {
+        title: "Score every result",
+        text: "Each price records which stage produced it plus a trust score, so a wrong number can be traced to a stage from the payload instead of from logs.",
+      },
+      {
+        title: "Stream progress back",
+        text: "The Next.js UI polls the job and renders a live timeline of what each site is doing, so a 60 second wait reads as working rather than broken.",
+      },
+    ],
+
+    techNotes: [
+      {
+        title: "Playwright, because HTTP is not enough",
+        text: "Plenty of retail pages return 200 with no price in the HTML, because the price is injected by JavaScript a moment later. A real browser sees what a user sees.",
+      },
+      {
+        title: "The LLM is a fallback, not the default",
+        text: "Model calls are the slowest and most expensive stage, so they only fire when parsing has already failed. Most requests never reach them.",
+      },
+      {
+        title: "Anti-bot handling",
+        text: "Rotating browser profiles, simulated mouse movement and scroll with human timing, and page-settle heuristics that wait for the DOM to stop changing instead of for a fixed timeout. Scrapling covers fetcher-level fingerprinting.",
+      },
+      {
+        title: "Fuzzy matching alone was not safe",
+        text: "Title similarity confidently returned the wrong product often enough that it could not ship on its own, which is why the verification pass exists.",
+      },
+    ],
+
     metrics: [
       { value: "4", label: "fallback extraction stages" },
       { value: "4", label: "retailers supported" },
       { value: "90s", label: "slowest scrape, run as a background job" },
     ],
+
     structure: [
       { path: "main.py", note: "CLI entry: takes a query, prints the comparison" },
       { path: "orchestrator.py", note: "Runs all four retailers in parallel" },
@@ -81,12 +138,14 @@ export const projects: Project[] = [
       { path: "api/", note: "FastAPI job server with live progress polling" },
       { path: "web/", note: "Next.js UI: results, timeline, trust badges" },
     ],
+
     cover: {
       src: "/projects/scrapegoat-logo.webp",
       alt: "ScrapeGoat logo",
       fit: "contain",
       transparent: true,
     },
+
     stack: [
       {
         label: "Backend",
@@ -96,62 +155,9 @@ export const projects: Project[] = [
       { label: "Services", items: ["OpenAI API", "Firecrawl"] },
       { label: "Matching", items: ["rapidfuzz", "LLM verification pass"] },
     ],
-    sections: [
-      {
-        heading: "The problem",
-        body: [
-          "Price comparison sounds like a scraping exercise until you actually try it. Every retailer defends itself differently, and they change those defences without telling you. A scraper built around one strategy - say, fetch the HTML and parse it - works on maybe one site out of four, and silently returns garbage on the rest.",
-          "The harder problem is that failure is not binary. A page can load, return 200, and contain no price, because the price is injected by JavaScript half a second later. Or it loads a bot-check page that looks like a product page to a parser. I needed a system that knew when it had failed.",
-        ],
-      },
-      {
-        heading: "How it works",
-        body: [
-          "The core is a cascading extraction pipeline. Four strategies, ordered cheapest to most expensive, each one only firing if the previous stage came back empty:",
-        ],
-        bullets: [
-          {
-            title: "1. httpx + BeautifulSoup",
-            text: "Plain HTTP fetch and static HTML parse. Milliseconds, no cost. Works when the site server-renders its prices.",
-          },
-          {
-            title: "2. Playwright",
-            text: "A real browser for pages that build their DOM in JavaScript. Slower, but sees what a user sees.",
-          },
-          {
-            title: "3. LLM text extraction",
-            text: "When the markup is hostile or obfuscated, hand the visible text to a model and ask it for structured fields.",
-          },
-          {
-            title: "4. Firecrawl",
-            text: "A managed scraping API as the last resort, for the pages that beat everything above.",
-          },
-        ],
-      },
-      {
-        heading: "Knowing when you're wrong",
-        body: [
-          "Every result carries the method that produced it and a trust score. That turned out to be the most useful design decision in the project - when a price looks wrong, the first question is always \"which stage produced this?\", and the answer is right there in the payload instead of buried in logs.",
-          "Product matching has the same problem in a different shape. Searching \"AirPods Pro\" on four sites returns four different products, some of them cases and cables. I run rapidfuzz title similarity to shortlist, then a second LLM pass that compares the candidate title and price against the query and rejects mismatches. Fuzzy matching alone was confidently wrong too often to ship.",
-        ],
-      },
-      {
-        heading: "Getting past the bot checks",
-        body: [
-          "Rotating browser profiles, simulated mouse movement and scroll with human-like timing, and page-settle heuristics that wait for the DOM to stop changing rather than for a fixed timeout. Scrapling handles fetcher-level fingerprinting.",
-          "None of this is bulletproof and it isn't meant to be. It's enough to keep a demo working against sites that will happily serve a CAPTCHA to anything that looks automated.",
-        ],
-      },
-      {
-        heading: "The async problem",
-        body: [
-          "A four-site scrape takes 30 to 90 seconds. That is longer than a browser will hold an HTTP request, longer than most proxy timeouts, and far longer than a user will stare at a blank page.",
-          "So the API doesn't block. Submitting a search creates a job and returns an ID immediately; the frontend polls for status and streams a live timeline of what each site is doing right now. The Next.js UI shows that timeline as it happens, plus a small game to play while you wait - which sounds like a joke, but a 60-second wait with visible progress and something to do reads as \"working\" instead of \"broken\".",
-        ],
-      },
-    ],
+
     honestly:
-      "No automated test suite - the parts most worth testing are the ones that talk to live websites, and I hadn't figured out a mocking strategy I trusted. Running it end to end needs OpenAI and Firecrawl API keys.",
+      "No automated test suite. The parts most worth testing are the ones that talk to live websites, and I had not found a mocking strategy I trusted. Running it end to end needs OpenAI and Firecrawl API keys.",
   },
 
   // ──────────────────────────────────────────────────────────────
@@ -160,14 +166,64 @@ export const projects: Project[] = [
     title: "Table Tennis Analyzer",
     tagline: "Turns broadcast match footage into player tracking, score charts, and heatmaps",
     summary:
-      "Give it a table tennis video and it returns an annotated replay with pose skeletons and speed-coloured ball trails, a score chart read straight off the scoreboard, a position heatmap, and a browser recap.",
+      "Give it a table tennis video and it returns an annotated replay, a score chart read straight off the scoreboard, and a position heatmap, with no manual tagging.",
     year: "2026",
     tags: ["Computer Vision", "YOLOv8", "OCR", "React"],
+
+    what: "Feed it a table tennis video and it produces match analytics without anyone tagging events by hand. It tracks both players and the ball, reads the scoreboard directly off the screen, and returns an annotated replay, a score progression chart and a position heatmap. A small React page pulls those outputs together into a match recap.",
+
+    architecture: [
+      {
+        title: "Track the players",
+        text: "YOLOv8-pose gives full skeletons rather than boxes. The table splits the frame, so the leftmost and rightmost centroids identify the two players without needing a tracker with identity memory.",
+      },
+      {
+        title: "Detect the ball with a custom model",
+        text: "Frames are extracted from source video, labelled in Roboflow, and used to train a dedicated YOLO detector. This is the part that decides whether the whole pipeline works.",
+      },
+      {
+        title: "Read the scoreboard",
+        text: "EasyOCR runs on a cropped scoreboard region, sampled every N frames rather than every frame, and reconstructs the score over time.",
+      },
+      {
+        title: "Throw out the frames that lie",
+        text: "A validity check drops replays, crowd shots and graphics before they inject nonsense readings, and a frozen-frame detector ends the pass early instead of grinding through a static end card.",
+      },
+      {
+        title: "Collapse to one series",
+        text: "Readings become a single monotonic number, games won times ten plus points, which makes the chart trivial to plot and makes a bad OCR read obvious as a spike.",
+      },
+      {
+        title: "Render the outputs",
+        text: "Ball trails are coloured blue to yellow to red by inferred speed. A second pass goes back over the segment and cuts a 15 second clip around the fastest shot.",
+      },
+    ],
+
+    techNotes: [
+      {
+        title: "The ball needed a custom detector",
+        text: "A table tennis ball is a handful of pixels moving fast enough to motion-blur. No off-the-shelf model finds it reliably, so building a dataset was unavoidable.",
+      },
+      {
+        title: "OCR instead of rally detection",
+        text: "The score is already rendered on screen every frame. Reading it is a far smaller problem than inferring points from play.",
+      },
+      {
+        title: "Sampling every N frames",
+        text: "A score changes a few dozen times in a match. Running OCR on all of them is almost entirely wasted compute.",
+      },
+      {
+        title: "Two passes for the fastest shot",
+        text: "You cannot know the maximum speed until the whole segment has been scanned, so the clip is cut on a second pass.",
+      },
+    ],
+
     metrics: [
       { value: "2", label: "models (1 custom-trained)" },
       { value: "3", label: "outputs per match: video, chart, heatmap" },
       { value: "0", label: "manual tagging required" },
     ],
+
     structure: [
       {
         path: "table_tennis_analyzer.py",
@@ -180,61 +236,98 @@ export const projects: Project[] = [
       { path: "extract_frames.py", note: "Pulls evenly spaced frames for labelling" },
       { path: "web/", note: "React recap site, charts the score CSV" },
     ],
-    // Media pending - annotated stills and the walkthrough clip go here.
+
+    // Media pending. Annotated stills and the walkthrough clip go here.
+
     stack: [
       { label: "Vision", items: ["Ultralytics YOLOv8", "OpenCV", "EasyOCR"] },
       { label: "Data", items: ["NumPy", "SciPy", "Matplotlib", "Roboflow"] },
       { label: "Frontend", items: ["Vite", "React", "TypeScript", "Chart.js"] },
     ],
-    sections: [
-      {
-        heading: "The problem",
-        body: [
-          "Match analytics for table tennis exist, but they come from either expensive camera rigs or someone tagging events by hand. I wanted to know how far you could get from ordinary broadcast video with no instrumentation at all - just the pixels.",
-        ],
-      },
-      {
-        heading: "Tracking two players and a very small ball",
-        body: [
-          "Player tracking uses YOLOv8-pose, which gives full skeletons rather than boxes. Assigning detections to players is simpler than it sounds in this sport: the table splits the frame, so the leftmost and rightmost centroids are the two players, and that holds through rallies without needing a tracker with identity memory.",
-          "The ball was the real work. A table tennis ball is a handful of pixels moving fast enough to motion-blur, and no off-the-shelf model detects it reliably. So I built a dataset: extract frames from source video, label the ball in Roboflow, and train a dedicated YOLO detector on it. That custom model is the difference between a demo that mostly works and one that doesn't.",
-        ],
-      },
-      {
-        heading: "Reading the scoreboard",
-        body: [
-          "The score is already on screen, so the score chart is an OCR problem rather than a rally-detection problem. EasyOCR runs on a cropped scoreboard region, sampled every N frames rather than every frame - the score changes a few dozen times in a match, so per-frame OCR is almost entirely wasted compute.",
-          "Two filters make the output usable. A validity check drops frames that aren't live gameplay - replays, crowd shots, graphics - before they can inject nonsense readings. And a frozen-frame detector stops the pass early when the video stops changing, instead of grinding through a static end card.",
-          "Readings collapse into a single monotonic series, (games won × 10) + points, which makes the score chart trivial to plot and makes bad OCR reads obvious as spikes.",
-        ],
-      },
-      {
-        heading: "The outputs",
-        body: [
-          "Ball trails are coloured by inferred speed on a blue-to-yellow-to-red ramp, so a fast smash is visually distinct from a slow push without reading a number.",
-          "The fastest-shot clip uses two passes. The first scans the whole segment recording ball speeds; the second goes back and cuts a 15-second window around the peak. You can't do it in one pass because you don't know what the maximum is until you've seen the end.",
-          "Everything lands in a small React recap page - score chart, heatmap, annotated clips - so the output is something you look at rather than a folder of PNGs.",
-        ],
-      },
-    ],
+
     honestly:
-      "The trained ball weights and the labelled dataset aren't in the repo, so it won't run straight from a clone. No automated tests - the pipeline is validated by watching the annotated output, which catches real errors but isn't a substitute for a test suite.",
+      "The trained ball weights and the labelled dataset are not in the repo, so it will not run straight from a clone. No automated tests either. The pipeline is validated by watching the annotated output, which catches real errors but is not a substitute for a test suite.",
   },
 
   // ──────────────────────────────────────────────────────────────
   {
     slug: "icy-tower",
     title: "Icy Tower - Game & Neuroevolution AI",
-    tagline: "A physics platformer written from scratch, then a 403-parameter network evolved to play it",
+    tagline: "A physics platformer written from scratch, then a network evolved to play it",
     summary:
-      "First a browser platformer built with no game engine - custom physics, webcam hand control, ghost replays. Then a neural network taught to play it by a genetic algorithm, reaching floor 179 after 2,000 generations.",
+      "A browser platformer built with no game engine, plus a neural network taught to climb it by a genetic algorithm, reaching floor 179 after 2,000 generations.",
     year: "2025 - 2026",
     tags: ["Vanilla JS", "Canvas", "MediaPipe", "Genetic Algorithms"],
+
+    what: "A browser remake of Icy Tower built without a game engine, and a neural network taught to play it. The game has hand-written physics, a webcam hand-tracking control mode, ghost replays of previous runs and a coin economy with unlockable characters. The AI side is a 403-weight network evolved by a genetic algorithm, which reached floor 179 after 2,000 generations.",
+
+    architecture: [
+      {
+        group: "Game",
+        title: "Fixed-timestep loop",
+        text: "An accumulator with a 250ms delta cap. Fixed timestep so physics does not change with frame rate, and the cap so a backgrounded tab does not try to simulate ten seconds in one frame.",
+      },
+      {
+        group: "Game",
+        title: "Hand-rolled physics",
+        text: "AABB collision, gravity and friction written directly, with jump height coupled to horizontal speed. That coupling is the mechanic the original game rests on.",
+      },
+      {
+        group: "Game",
+        title: "Object pooling",
+        text: "Platforms scrolling off the bottom are recycled to the top, so an endless tower runs in constant memory.",
+      },
+      {
+        group: "Game",
+        title: "Three input modes",
+        text: "Keyboard, touch, or webcam. Hand position runs through an exponential moving average with a neutral deadzone; jumping fires on either an upward flick or a thumb-to-index pinch, each behind its own latch so one motion cannot trigger twice.",
+      },
+      {
+        group: "AI",
+        title: "A headless copy of the game",
+        text: "Training cannot run in a browser, so the physics is mirrored in Python and runs with no rendering.",
+      },
+      {
+        group: "AI",
+        title: "Evolve, do not train",
+        text: "Population of 200, top 10% carried forward untouched, layer-wise crossover that swaps whole kernel and bias pairs, and a mutation sigma that doubles after five generations without improvement.",
+      },
+      {
+        group: "AI",
+        title: "One bridge file",
+        text: "Evolved weights serialise to JSON that both runtimes read, so the network trained in Python is the same one that plays in the browser.",
+      },
+    ],
+
+    techNotes: [
+      {
+        title: "No engine, deliberately",
+        text: "Phaser or Matter.js would have abstracted away exactly the part that was interesting: the momentum-to-jump-height coupling and the collision handling.",
+      },
+      {
+        title: "Neuroevolution rather than reinforcement learning",
+        text: "No gradients and no RL library. The genetic algorithm is written by hand, which made every design choice something I had to justify rather than configure.",
+      },
+      {
+        title: "Fitness shaped to give early signal",
+        text: "Height times 0.5 plus floor times 1000. Generation zero contains nobody who can land on a platform, so a floor-only score gives every agent zero and evolution has nothing to select on.",
+      },
+      {
+        title: "One seed per generation",
+        text: "Every agent in a generation plays an identical tower. Otherwise the fittest agent is just the one that got easy platforms, and the run selects for luck.",
+      },
+      {
+        title: "Layer-wise crossover",
+        text: "Children inherit whole layers from each parent instead of a random mix of individual weights. Splicing mid-layer destroys whatever that layer had learned.",
+      },
+    ],
+
     metrics: [
       { value: "179", label: "floors reached by the AI" },
       { value: "2,000", label: "generations trained" },
       { value: "0", label: "game engines or ML libraries used" },
     ],
+
     structure: [
       {
         group: "Game",
@@ -260,12 +353,14 @@ export const projects: Project[] = [
         note: "The bridge: Python writes it, the browser reads it",
       },
     ],
+
     cover: {
       kind: "video",
       src: "/video/icytower-training.mp4",
       poster: "/video/icytower-training-poster.webp",
       alt: "Training run: fitness and best-floor curves climbing on the left, the AI playing the game on the right",
     },
+
     media: [
       {
         kind: "video",
@@ -282,79 +377,16 @@ export const projects: Project[] = [
           "Character select. Coins earned in-run unlock characters and cosmetic packs, persisted to localStorage.",
       },
     ],
+
     stack: [
       { label: "Game", items: ["Vanilla JavaScript (ES6+)", "HTML5 Canvas", "Web Audio API"] },
       { label: "Input", items: ["MediaPipe Hands", "Keyboard", "Touch"] },
       { label: "AI", items: ["Python", "Keras 3 on JAX", "NumPy", "pygame"] },
       { label: "Training UI", items: ["FastAPI", "Server-Sent Events", "Gradio"] },
     ],
-    sections: [
-      {
-        heading: "Part one: the game",
-        body: [
-          "Icy Tower's whole design rests on one mechanic - the faster you're running when you jump, the higher you go. Everything else is a consequence of that. So I wrote the physics by hand rather than reaching for Phaser or Matter.js, because the interesting part was exactly the part an engine would have abstracted away.",
-          "The loop is fixed-timestep with an accumulator and a 250ms delta cap. Fixed-timestep because coupling physics to frame rate means the game plays differently on different machines; the delta cap because a browser tab that loses focus for ten seconds would otherwise try to simulate ten seconds in one frame and spiral.",
-          "Collision is hand-rolled AABB. Platforms that scroll off the bottom get recycled to the top rather than allocated fresh, so an infinite tower runs in constant memory.",
-        ],
-      },
-      {
-        heading: "Playing with your hands",
-        body: [
-          "There's a camera mode that reads your hand through the webcam with MediaPipe Hands and uses it as the controller. It was a weekend curiosity that turned into the most interesting input problem in the project, because raw landmark data is far too noisy to drive a platformer directly.",
-        ],
-        bullets: [
-          {
-            title: "Smoothing and a deadzone",
-            text: "Hand position runs through an exponential moving average, with a neutral zone around centre so a resting hand doesn't make the character drift.",
-          },
-          {
-            title: "Two ways to jump",
-            text: "A fast upward flick, or a thumb-to-index pinch. Two gestures because one of them always feels wrong depending on how you hold your hand.",
-          },
-          {
-            title: "Rejecting false positives",
-            text: "The flick-jump is guarded against horizontal velocity, so moving sideways fast doesn't register as a jump. Each gesture sits behind its own latch, so a single motion can't fire twice.",
-          },
-        ],
-      },
-      {
-        heading: "Ghost replays",
-        body: [
-          "Every run records frame by frame to JSON. Load one back and a translucent ghost of that run plays alongside you, fading out when its data ends. Racing your own best run is a better feedback loop than a number on a leaderboard.",
-        ],
-      },
-      {
-        heading: "Part two: teaching a network to play it",
-        body: [
-          "The AI is neuroevolution, not reinforcement learning - a 14→16→8→3 network with 403 parameters, evolved by a genetic algorithm I wrote by hand. No gradients, no RL library. Population of 200, top 10% carried forward untouched.",
-          "Three decisions did most of the work:",
-        ],
-        bullets: [
-          {
-            title: "Layer-wise crossover",
-            text: "Children inherit whole kernel-and-bias pairs from each parent rather than a random mix of individual weights. Splicing weights mid-layer destroys whatever the layer had learned; swapping layers as units preserves it.",
-          },
-          {
-            title: "Fitness shaped to give early gradient",
-            text: "height × 0.5 + floor × 1000. Generation zero contains nobody who can land on a platform, so a floor-only fitness gives every agent a score of zero and evolution has nothing to select on. The height term breaks that tie and gets the process moving.",
-          },
-          {
-            title: "One seed per generation",
-            text: "Every agent in a generation plays the identical tower. Otherwise the fittest agent is just the one that got easy platforms, and you select for luck instead of skill.",
-          },
-        ],
-      },
-      {
-        heading: "Curriculum and infrastructure",
-        body: [
-          "Training runs a three-phase difficulty curriculum - one easy platform template, then three fixed ones, then all ten shuffled. Dropping agents into full difficulty immediately meant almost nobody scored, and evolution stalled.",
-          "Mutation strength is adaptive: the standard deviation doubles after five generations without improvement, then settles once progress resumes. It's a cheap way out of local optima.",
-          "Training can't run in a browser, so there's a headless Python physics simulation that mirrors the JavaScript game's behaviour. Evolved weights serialise to JSON and load into both runtimes, which means the network you trained in Python is the network you watch play in the browser. A FastAPI server streams live training stats over SSE to a dashboard.",
-        ],
-      },
-    ],
+
     honestly:
-      "The whole game lives in a single game.js file - splitting it into modules is the top item on its own roadmap and I haven't done it. The sprites and sounds come from the original Icy Tower, so this stays a personal learning project rather than anything I'd publish as my own artwork.",
+      "The whole game lives in a single game.js file. Splitting it into modules is the top item on its own roadmap and I have not done it. The sprites and sounds come from the original Icy Tower, so this stays a personal learning project rather than anything I would publish as my own artwork.",
   },
 
   // ──────────────────────────────────────────────────────────────
@@ -363,15 +395,69 @@ export const projects: Project[] = [
     title: "PlantAI",
     tagline: "Photograph a sick houseplant, get a species ID, a diagnosis, and what to do about it",
     summary:
-      "A React Native app that chains two vision models - one to identify the plant, one to diagnose what's wrong with it - and returns a treatment plan. Backed by a nursery-discovery pipeline that finds where to buy the fix.",
+      "A React Native app that chains two vision models, one to identify the plant and one to diagnose it, then returns a treatment plan.",
     year: "2026",
     status: "Work in progress",
     tags: ["React Native", "Expo", "TypeScript", "LLM pipelines"],
+
+    what: "Photograph a sick houseplant and PlantAI identifies the species, works out what is wrong with it, and writes a treatment plan. A second pipeline finds nearby nurseries and what they actually stock, so the diagnosis leads somewhere. It is a React Native app on Expo; the nursery pipeline runs standalone but is not wired into the app yet.",
+
+    architecture: [
+      {
+        title: "Get the photo off the device",
+        text: "React Native's WinterCG FormData rejects the blob shapes most upload examples assume. Images stream as expo-file-system File blobs instead.",
+      },
+      {
+        title: "Identify the species",
+        text: "PlantNet handles identification, since a purpose-built model beats a general one here. A 404 means the photo is not a plant, which is caught explicitly and surfaced as that rather than as a generic failure.",
+      },
+      {
+        title: "Diagnose from the species",
+        text: "The identified species becomes context for a second call to Claude or GPT, which writes the diagnosis and the treatment steps. Splitting the chain means the diagnosis model knows what it is looking at.",
+      },
+      {
+        title: "Find nearby nurseries",
+        text: "Google Places text search produces candidate businesses near the user.",
+      },
+      {
+        title: "Fingerprint each site",
+        text: "Each nursery site is classified as Shopify, WooCommerce, Wix or unknown, because each needs different handling. Results cache to disk so a site is only fingerprinted once.",
+      },
+      {
+        title: "Scrape, extract, then verify",
+        text: "Firecrawl first with Tavily as a fallback, narrowed to a price-focused excerpt, then a model pulls structured JSON and a second critic pass checks it before it is trusted.",
+      },
+      {
+        title: "One core, four consumers",
+        text: "A dependency-injection seam lets the mobile app, an offline dataset builder, a dashboard and a small HTTP server all sit on the same core.",
+      },
+    ],
+
+    techNotes: [
+      {
+        title: "Two specialised models beat one general one",
+        text: "Asking a single model to identify the species and diagnose the disease at once made both answers worse. Chaining them gives the second model a fact to work from.",
+      },
+      {
+        title: "The critic pass exists because extraction hallucinated",
+        text: "Single-pass JSON extraction invented prices often enough that a verification step was not optional.",
+      },
+      {
+        title: "The DI seam is what makes it testable",
+        text: "Because the core takes its dependencies rather than importing them, it can be exercised without network access. This is the one project here with a real unit test suite.",
+      },
+      {
+        title: "Failure paths matter more than expected",
+        text: "Users photograph the wrong thing constantly, so the not-a-plant case is a designed path rather than an error state.",
+      },
+    ],
+
     metrics: [
       { value: "2", label: "chained vision models" },
       { value: "5", label: "external APIs orchestrated" },
       { value: "4", label: "surfaces sharing one core" },
     ],
+
     structure: [
       { path: "App.tsx", note: "Expo entry: navigation stack, fonts, theme" },
       { path: "src/", note: "Screens, camera diagnosis, nursery service clients" },
@@ -381,63 +467,32 @@ export const projects: Project[] = [
       { path: "scripts/", note: "Offline job rebuilding the nursery dataset" },
       { path: "design-system/", note: "Tokens and layout rules for every screen" },
     ],
+
     cover: {
       src: "/projects/plantai-sick-plant.webp",
-      alt: "A monstera with damaged, yellowing leaves - the kind of photo the app diagnoses",
+      alt: "A monstera with damaged, yellowing leaves, the kind of photo the app diagnoses",
     },
+
     stack: [
-      { label: "Mobile", items: ["React Native 0.85", "Expo SDK 56", "React Navigation", "Reanimated", "react-native-maps"] },
+      {
+        label: "Mobile",
+        items: [
+          "React Native 0.85",
+          "Expo SDK 56",
+          "React Navigation",
+          "Reanimated",
+          "react-native-maps",
+        ],
+      },
       { label: "Backend", items: ["Node.js", "TypeScript"] },
-      { label: "AI & data", items: ["PlantNet", "Anthropic Claude", "OpenAI", "Firecrawl", "Tavily", "Google Places"] },
-    ],
-    sections: [
       {
-        heading: "The idea",
-        body: [
-          "Plant identification apps tell you what you own. They don't tell you why it's dying, and they definitely don't tell you where to buy the specific thing that fixes it. PlantAI tries to close that loop: photo in, species and diagnosis out, then a route to the nearest nursery that stocks the treatment.",
-        ],
-      },
-      {
-        heading: "Two models, chained",
-        body: [
-          "Species identification goes to PlantNet, which is purpose-built for it and beats a general model. That result then becomes context for a second call to Claude or GPT, which does the diagnosis and writes the treatment steps. Splitting it this way means the diagnosis model knows what it's looking at instead of guessing species and disease at once.",
-          "The failure path mattered more than I expected. PlantNet returns a 404 when the photo isn't a plant, so that case is caught explicitly and surfaced as \"this isn't a plant\" rather than falling through as a generic error. Users photograph the wrong thing constantly.",
-          "Uploading the image hit an Expo quirk worth recording: React Native's WinterCG FormData doesn't accept the blob shapes most upload examples assume. The fix was streaming expo-file-system File blobs directly.",
-        ],
-      },
-      {
-        heading: "Finding nurseries that actually stock it",
-        body: [
-          "This is the part I'm proudest of and the part that isn't finished. Nurseries are small businesses with wildly inconsistent websites, so there's no API to ask. The pipeline works like this:",
-        ],
-        bullets: [
-          {
-            title: "Discover",
-            text: "Google Places Text Search finds candidate nurseries near the user.",
-          },
-          {
-            title: "Fingerprint the platform",
-            text: "Detect whether each site is Shopify, WooCommerce, Wix, or unknown - each needs different handling. Results cache to disk so the same site is only fingerprinted once.",
-          },
-          {
-            title: "Scrape with a fallback",
-            text: "Firecrawl first, Tavily if it fails, then narrow the page down to a price-focused excerpt before spending tokens on it.",
-          },
-          {
-            title: "Extract, then verify",
-            text: "A model pulls structured JSON, and a second critic pass checks it before it's trusted. Single-pass extraction hallucinated prices often enough to need the check.",
-          },
-        ],
-      },
-      {
-        heading: "Structure",
-        body: [
-          "One shared core sits behind a dependency-injection seam and gets consumed four ways: by the mobile app, by an offline dataset builder, by an interactive dashboard, and by a small HTTP server. That seam is also what makes the core testable without network access, which is why this is the one project here with a real unit test suite, running under Node's built-in test runner.",
-        ],
+        label: "AI & data",
+        items: ["PlantNet", "Anthropic Claude", "OpenAI", "Firecrawl", "Tavily", "Google Places"],
       },
     ],
+
     honestly:
-      "The app currently ships a static nurseries.json, so the distances and photos you see in it are placeholder data - the live pipeline works standalone but takes 30 to 60 seconds, which is too slow to sit in front of a user without a rethink. Wiring it in properly is the next piece of work.",
+      "The app currently ships a static nurseries.json, so the distances and photos you see in it are placeholder data. The live pipeline works standalone but takes 30 to 60 seconds, which is too slow to sit in front of a user without a rethink. Wiring it in properly is the next piece of work.",
   },
 
   // ──────────────────────────────────────────────────────────────
@@ -449,6 +504,52 @@ export const projects: Project[] = [
       "A bilingual Telegram grocery-list bot backed by Postgres, and a flight price monitor that watches a Google Sheet wishlist and alerts when fares move.",
     year: "2025",
     tags: ["n8n", "Telegram", "Supabase", "Amadeus API"],
+
+    what: "Two workflow bots that have been running unattended on n8n Cloud. One is a Telegram bot for a shared grocery list that takes commands in English and Hebrew and keeps state in Postgres. The other watches a Google Sheet of flight routes and alerts when Amadeus fares move.",
+
+    architecture: [
+      {
+        group: "Grocery Bot",
+        title: "Parse the command",
+        text: "A Telegram trigger feeds a switch on add and remove, in English and Hebrew. Text is normalised for case and stray whitespace so the same item does not end up stored twice.",
+      },
+      {
+        group: "Grocery Bot",
+        title: "Persist to Postgres",
+        text: "Supabase holds the list with an identity primary key, UTC timestamps and a status column, so removed items are marked rather than deleted and the history stays intact.",
+      },
+      {
+        group: "Flight Monitor",
+        title: "Read the wishlist",
+        text: "Routes and target dates come from a Google Sheet, which makes the whole thing editable by someone who will never open n8n.",
+      },
+      {
+        group: "Flight Monitor",
+        title: "Fan out around each date",
+        text: "Each row expands into up to seven Amadeus searches covering plus or minus three days, since flying a day either side is often much cheaper. Past dates are dropped and the original date is flagged.",
+      },
+      {
+        group: "Flight Monitor",
+        title: "Diff against the last run",
+        text: "A parallel branch pulls the previous results, renames fields to avoid collisions, merges the two sets, then routes through conditionals to either fire an alert or quietly upsert the row.",
+      },
+    ],
+
+    techNotes: [
+      {
+        title: "The diff is the whole point",
+        text: "Without comparing against the previous run, a price monitor is just a thing that emails you the same fare every morning.",
+      },
+      {
+        title: "A spreadsheet as the interface",
+        text: "Using Sheets for input means the config is editable by anyone, with no deploy and no UI to build.",
+      },
+      {
+        title: "Soft deletes",
+        text: "The status column keeps removed items queryable, which costs nothing and makes the data worth keeping.",
+      },
+    ],
+
     structure: [
       {
         group: "Grocery Bot",
@@ -467,48 +568,36 @@ export const projects: Project[] = [
         note: "Unwraps the Amadeus response, adds airline names",
       },
     ],
+
     cover: {
       src: "/projects/n8n-flight-workflow.webp",
       alt: "The n8n workflow graph for the flight price monitor",
       fit: "contain",
     },
+
     media: [
       {
         src: "/projects/n8n-grocery-workflow.webp",
         alt: "Grocery bot workflow graph in n8n",
-        caption: "Grocery Bot - Telegram trigger through command parsing to Postgres.",
+        caption: "Grocery Bot: Telegram trigger through command parsing to Postgres.",
         fit: "contain",
       },
       {
         src: "/projects/n8n-flight-workflow.webp",
         alt: "Flight price monitor workflow graph in n8n",
-        caption: "Flight monitor - sheet read, date fan-out, Amadeus search, diff against last run.",
+        caption: "Flight monitor: sheet read, date fan-out, Amadeus search, diff against last run.",
         fit: "contain",
       },
     ],
+
     stack: [
       { label: "Platform", items: ["n8n Cloud", "JavaScript code nodes"] },
       { label: "Grocery Bot", items: ["Telegram Bot API", "Supabase", "PostgreSQL"] },
       { label: "Flight Monitor", items: ["Amadeus API", "Google Sheets"] },
     ],
-    sections: [
-      {
-        heading: "Grocery Bot",
-        body: [
-          "A Telegram bot for a shared shopping list, handling commands in both English and Hebrew - add/remove and הוסף/הסר - with normalisation so casing and stray whitespace don't create duplicate entries.",
-          "State lives in Supabase Postgres: identity primary key, UTC timestamps, and a status column so removed items are marked rather than deleted, which keeps history intact. The workflow is exported to JSON in the repo, so it can be imported and run rather than just looked at.",
-        ],
-      },
-      {
-        heading: "Flight Price Monitor",
-        body: [
-          "Reads a wishlist of routes and dates from a Google Sheet and, on a schedule, searches the Amadeus API around each one. Each row fans out into up to seven searches covering ±3 days, since flying a day either side is often dramatically cheaper. Past dates are filtered out and the row's original date is flagged so the preferred option stays identifiable in the results.",
-          "The useful part is the diffing. A parallel branch pulls the previous run's results, renames the fields to avoid collisions, merges the two sets, and routes through conditionals to either fire an alert or quietly update the row. Without that, a price monitor is just a thing that emails you the same fare every morning.",
-        ],
-      },
-    ],
+
     honestly:
-      "These are low-code - most of the logic lives in n8n's graph rather than in code I wrote, and the hand-written JavaScript is under a hundred lines across both. I'm including them because they're the two things here that have run unattended for months, not as a demonstration of engineering depth.",
+      "These are low-code. Most of the logic lives in the n8n graph rather than in code I wrote, and the hand-written JavaScript is under a hundred lines across both. I include them because they are the two things here that have run unattended for months, not as a demonstration of engineering depth.",
   },
 ];
 

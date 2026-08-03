@@ -64,9 +64,6 @@ export default async function ProjectPage({ params }: Props) {
             {project.title}
           </h1>
           <p className="mt-3 text-lg text-accent sm:text-xl">{project.tagline}</p>
-          <p className="mt-5 text-base leading-relaxed text-muted-strong sm:text-lg">
-            {project.summary}
-          </p>
 
           {project.metrics && project.metrics.length > 0 ? (
             <dl className="mt-9 grid grid-cols-2 gap-6 border-t border-border pt-7 sm:grid-cols-3">
@@ -102,44 +99,100 @@ export default async function ProjectPage({ params }: Props) {
 
       {/* ── Body ───────────────────────────────────────────── */}
       <div className="mx-auto max-w-3xl px-5 py-14 sm:px-8 sm:py-20">
-        <div className="space-y-14">
-          {project.sections.map((section) => (
-            <section key={section.heading}>
-              <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">
-                {section.heading}
-              </h2>
-              <div className="mt-4 space-y-4">
-                {section.body.map((para) => (
-                  <p key={para} className="leading-relaxed text-muted-strong">
-                    {para}
-                  </p>
-                ))}
-              </div>
+        {/* What it does */}
+        <section>
+          <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">
+            What it does
+          </h2>
+          <p className="mt-4 text-[1.05rem] leading-[1.7] text-muted-strong">
+            {project.what}
+          </p>
+        </section>
 
-              {section.bullets && section.bullets.length > 0 ? (
-                <ul className="mt-6 space-y-3">
-                  {section.bullets.map((bullet) => (
-                    <li
-                      key={bullet.title}
-                      className="rounded-lg border border-border bg-surface p-4"
+        {/* How it works: numbered, grouped when the flow spans two systems */}
+        <section className="mt-16">
+          <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">
+            How it works
+          </h2>
+
+          <ol className="mt-6 space-y-3">
+            {project.architecture.map((step, i) => {
+              const startsGroup =
+                step.group && step.group !== project.architecture[i - 1]?.group;
+
+              return (
+                <li key={`${step.group ?? ""}-${step.title}`}>
+                  {startsGroup ? (
+                    <p className="mb-3 mt-7 font-mono text-[0.7rem] uppercase tracking-[0.16em] text-accent first:mt-0">
+                      {step.group}
+                    </p>
+                  ) : null}
+                  <div className="flex gap-4 rounded-xl border border-border bg-surface p-4 sm:p-5">
+                    <span
+                      aria-hidden="true"
+                      className="mt-0.5 shrink-0 font-mono text-sm tabular-nums text-accent"
                     >
-                      <p className="text-sm font-medium text-foreground">
-                        {bullet.title}
-                      </p>
-                      <p className="mt-1.5 text-sm leading-relaxed text-muted">
-                        {bullet.text}
-                      </p>
-                    </li>
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <div>
+                      <p className="font-medium text-foreground">{step.title}</p>
+                      <p className="mt-1.5 leading-relaxed text-muted">{step.text}</p>
+                    </div>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+
+        {/* Tech choices */}
+        <section className="mt-16">
+          <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">
+            Tech choices
+          </h2>
+          <p className="mt-3 max-w-prose leading-relaxed text-muted">
+            The decisions that shaped it, and why they went that way.
+          </p>
+
+          <dl className="mt-6 space-y-6">
+            {project.techNotes.map((note) => (
+              <div key={note.title} className="border-l-2 border-border pl-5">
+                <dt className="font-medium text-foreground">{note.title}</dt>
+                <dd className="mt-1.5 leading-relaxed text-muted">{note.text}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+
+        {/* Stack: sits with Tech choices, since both answer "what did you use" */}
+        <section className="mt-16">
+          <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">
+            Built with
+          </h2>
+          <dl className="mt-6 space-y-5">
+            {project.stack.map((group) => (
+              <div key={group.label} className="sm:grid sm:grid-cols-[8rem_1fr] sm:gap-6">
+                <dt className="font-mono text-xs uppercase tracking-wider text-muted sm:pt-1">
+                  {group.label}
+                </dt>
+                <dd className="mt-2 flex flex-wrap gap-2 sm:mt-0">
+                  {group.items.map((item) => (
+                    <span
+                      key={item}
+                      className="rounded-md border border-border bg-surface px-2.5 py-1 font-mono text-xs text-muted-strong"
+                    >
+                      {item}
+                    </span>
                   ))}
-                </ul>
-              ) : null}
-            </section>
-          ))}
-        </div>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
 
         {/* Media */}
         {project.media && project.media.length > 0 ? (
-          <section className="mt-16">
+          <section className="mt-16 border-t border-border pt-10">
             <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">
               What it produces
             </h2>
@@ -202,32 +255,6 @@ export default async function ProjectPage({ params }: Props) {
             </ul>
           </section>
         ) : null}
-
-        {/* Stack */}
-        <section className="mt-16 border-t border-border pt-10">
-          <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">
-            Built with
-          </h2>
-          <dl className="mt-6 space-y-5">
-            {project.stack.map((group) => (
-              <div key={group.label} className="sm:grid sm:grid-cols-[8rem_1fr] sm:gap-6">
-                <dt className="font-mono text-xs uppercase tracking-wider text-muted sm:pt-1">
-                  {group.label}
-                </dt>
-                <dd className="mt-2 flex flex-wrap gap-2 sm:mt-0">
-                  {group.items.map((item) => (
-                    <span
-                      key={item}
-                      className="rounded-md border border-border bg-surface px-2.5 py-1 font-mono text-xs text-muted-strong"
-                    >
-                      {item}
-                    </span>
-                  ))}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </section>
 
         {/* Honest note */}
         <section className="mt-14">
