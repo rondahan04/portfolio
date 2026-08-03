@@ -1,0 +1,44 @@
+export const site = {
+  name: "Ron Dahan",
+  role: "Full-Stack Engineer",
+  location: "Israel",
+  email: "ron.dahan04@gmail.com",
+  github: "https://github.com/rondahan04",
+  githubHandle: "rondahan04",
+  // Set this once you buy a domain — it's used for OG image URLs.
+  url: "https://rondahan.dev",
+  tagline:
+    "I build systems that survive contact with the real world — flaky sites, noisy video, unreliable APIs.",
+  intro: [
+    "I'm a software engineer who likes the messy half of the problem: the retailer that blocks your scraper, the video with a scoreboard you have to read with OCR, the API that times out before your job finishes.",
+    "Most of what's here started as a question I couldn't answer by reading — can a genetic algorithm learn a platformer with 403 parameters? can you get a usable price comparison out of four hostile websites? — and turned into something that runs.",
+  ],
+} as const;
+
+export type SkillGroup = {
+  label: string;
+  items: string[];
+};
+
+export const skills: SkillGroup[] = [
+  {
+    label: "Languages",
+    items: ["TypeScript", "Python", "JavaScript", "SQL"],
+  },
+  {
+    label: "Frontend",
+    items: ["React", "Next.js", "React Native / Expo", "Tailwind CSS", "HTML5 Canvas"],
+  },
+  {
+    label: "Backend",
+    items: ["FastAPI", "Node.js", "REST APIs", "Job queues", "PostgreSQL", "Supabase"],
+  },
+  {
+    label: "ML & Computer Vision",
+    items: ["YOLOv8", "OpenCV", "Keras / JAX", "EasyOCR", "MediaPipe", "Genetic algorithms"],
+  },
+  {
+    label: "Tooling",
+    items: ["Playwright", "Git", "ESLint / Prettier", "n8n", "Vercel"],
+  },
+];
