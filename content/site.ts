@@ -5,8 +5,9 @@ export const site = {
   email: "ron.dahan04@gmail.com",
   github: "https://github.com/rondahan04",
   githubHandle: "rondahan04",
-  // Set this once you buy a domain - it's used for OG image URLs.
-  url: "https://rondahan.dev",
+  /** Canonical origin. Drives metadataBase, so OG and Twitter card images
+      resolve to absolute URLs when the site is shared. */
+  url: "https://rondahan.com",
   /**
    * Public path to the CV, e.g. "/ron-dahan-cv.pdf" once the file is in
    * /public. Null renders a "TBA" chip in the About section instead of a

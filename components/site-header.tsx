@@ -17,7 +17,7 @@ export function SiteHeader() {
           className="font-mono text-sm font-medium tracking-tight text-foreground transition-colors hover:text-accent"
         >
           {site.name.toLowerCase().replace(" ", "")}
-          <span className="text-accent">.dev</span>
+          <span className="text-accent">.</span>
         </Link>
 
         <nav className="flex items-center gap-1 sm:gap-2">
