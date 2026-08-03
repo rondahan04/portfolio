@@ -42,7 +42,7 @@ export default function Home() {
       <section id="about" className="scroll-mt-16 border-t border-border">
         <div className="mx-auto max-w-5xl px-5 py-20 sm:px-8 sm:py-28">
           <Reveal>
-            <div className="grid gap-12 md:grid-cols-[minmax(0,1fr)_minmax(0,17rem)] md:gap-20">
+            <div>
               <div>
                 <h2 className="text-2xl font-semibold tracking-[-0.02em] sm:text-4xl">
                   About
@@ -80,23 +80,27 @@ export default function Home() {
                 </div>
               </div>
 
-              <div className="md:pt-3">
-                <h3 className="font-mono text-xs uppercase tracking-[0.18em] text-muted">
-                  Toolkit
-                </h3>
-                <dl className="mt-6 space-y-5">
-                  {skills.map((group) => (
-                    <div key={group.label}>
-                      <dt className="text-sm font-medium text-foreground">
-                        {group.label}
-                      </dt>
-                      <dd className="mt-1.5 text-sm leading-relaxed text-muted">
-                        {group.items.join(" · ")}
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-              </div>
+            </div>
+
+            {/* Toolkit is full width in its own columns. It outgrew the narrow
+                side column it used to sit in, and a tall thin strip of nine
+                groups reads worse than three short columns. */}
+            <div className="mt-14 border-t border-border pt-10">
+              <h3 className="font-mono text-xs uppercase tracking-[0.18em] text-muted">
+                Toolkit
+              </h3>
+              <dl className="mt-7 grid gap-x-10 gap-y-7 sm:grid-cols-2 lg:grid-cols-3">
+                {skills.map((group) => (
+                  <div key={group.label}>
+                    <dt className="text-sm font-medium text-foreground">
+                      {group.label}
+                    </dt>
+                    <dd className="mt-1.5 text-sm leading-relaxed text-muted">
+                      {group.items.join(" · ")}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
             </div>
 
             <GitHubStats />

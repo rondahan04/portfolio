@@ -33,22 +33,73 @@ export type SkillGroup = {
 export const skills: SkillGroup[] = [
   {
     label: "Languages",
-    items: ["TypeScript", "Python", "JavaScript", "SQL"],
+    items: [
+      "TypeScript",
+      "JavaScript",
+      "Python",
+      "Java",
+      "C",
+      "C#",
+      "SQL",
+      "Bash",
+      "HTML",
+      "CSS",
+    ],
   },
   {
     label: "Frontend",
     items: ["React", "Next.js", "React Native / Expo", "Tailwind CSS", "HTML5 Canvas"],
   },
   {
-    label: "Backend",
-    items: ["FastAPI", "Node.js", "REST APIs", "Job queues", "PostgreSQL", "Supabase"],
+    label: "Backend & data",
+    items: [
+      "FastAPI",
+      "Node.js",
+      "REST APIs",
+      "Job queues",
+      "PostgreSQL",
+      "Supabase",
+      "Firebase",
+    ],
   },
   {
-    label: "ML & Computer Vision",
+    label: "ML & computer vision",
     items: ["YOLOv8", "OpenCV", "Keras / JAX", "EasyOCR", "MediaPipe", "Genetic algorithms"],
   },
   {
+    label: "Testing & QA",
+    items: ["Manual testing", "Quality assurance", "Issue documentation", "Playwright"],
+  },
+  {
+    label: "Fundamentals",
+    items: [
+      "Algorithms",
+      "Data structures",
+      "Object-oriented programming",
+      "Operating systems",
+      "Recursion",
+    ],
+  },
+  {
     label: "Tooling",
-    items: ["Playwright", "Git", "ESLint / Prettier", "n8n", "Vercel"],
+    items: [
+      "Git & GitHub",
+      "Linux CLI",
+      "VS Code",
+      "IntelliJ",
+      "Xcode",
+      "Gradle",
+      "ESLint / Prettier",
+      "n8n",
+      "Vercel",
+    ],
+  },
+  {
+    label: "AI workflow",
+    items: ["Claude Code", "Cursor", "Google AI Studio", "NotebookLM", "AI prompting"],
+  },
+  {
+    label: "Spoken languages",
+    items: ["English (fluent)", "Hebrew (fluent)"],
   },
 ];
