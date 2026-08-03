@@ -113,9 +113,17 @@ export function ScrollHero() {
 
       BEATS.forEach((_, i) => {
         const a = FIRST + i * SPAN;
+
+        // Opacity is triangular: up, hold, down.
         const rise = ramp(p, a, a + FADE);
         const fall = ramp(p, a + HOLD, a + HOLD + FADE);
         stage.style.setProperty(`--b${i}`, (rise - fall).toFixed(4));
+
+        // Zoom is linear across the whole slice, so the beat keeps pushing
+        // toward the viewer the entire time it's on screen. Driving scale off
+        // the opacity instead would make it grow on entry and then shrink
+        // back out, which reads as a bounce rather than a camera move.
+        stage.style.setProperty(`--z${i}`, ramp(p, a, a + SPAN).toFixed(4));
       });
 
       // Final resolve: role, tagline, CTA. Picks up where the last beat
