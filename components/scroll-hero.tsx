@@ -47,6 +47,22 @@ function ramp(p: number, a: number, b: number) {
   return (p - a) / (b - a);
 }
 
+/* Beat timing, as fractions of total scroll through the track.
+   Every handoff is butt-jointed — one window's fall ends exactly where the
+   next one's rise begins — so the stage is never blank mid-sequence.
+   Derive downstream values from these; do not hand-write the boundaries. */
+const FIRST = 0.22; // where beat 0 begins
+const SPAN = 0.2; // slice per beat, fade-in through fade-out
+const FADE = 0.022; // rise / fall duration
+
+/* The fall must finish exactly as the next slice starts. Deriving HOLD from
+   SPAN and FADE makes that structural: change either and the joint holds.
+   With these numbers each beat sits at full opacity for ~78% of its slice. */
+const HOLD = SPAN - FADE;
+
+/** Scroll fraction at which the last beat has finished fading out. */
+const LAST_BEAT_END = FIRST + (BEATS.length - 1) * SPAN + HOLD + FADE;
+
 export function ScrollHero() {
   const trackRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -78,17 +94,23 @@ export function ScrollHero() {
       // Every layer shares one optical slot, so two layers visible at once
       // reads as garbage. Each window closes before the next one opens.
       //
-      //   name   ████░░                                     out by .19
-      //   beat0        ░████░                               .22 – .385
-      //   beat1               ░████░                        .40 – .565
-      //   beat2                      ░████░                 .58 – .745
-      //   resolve                            ░█████         .78 –
-      stage.style.setProperty("--name-out", ramp(p, 0.1, 0.19).toFixed(4));
+      // Fades are deliberately short relative to the holds — most of a beat's
+      // slice is spent fully legible, not mid-transition.
+      //
+      // Handoffs are butt-jointed: each fall ends exactly where the next rise
+      // begins, so there is never a frame of empty hero between beats.
+      //
+      //   name   ██████░░                                   out at .22
+      //   beat0          ░███████░                          .22 – .42
+      //   beat1                   ░███████░                 .42 – .62
+      //   beat2                            ░███████░        .62 – .82
+      //   resolve                                  ░███████ .82 –
+      // The name is clear of the stage exactly when the first beat starts.
+      stage.style.setProperty(
+        "--name-out",
+        ramp(p, FIRST - FADE * 3, FIRST).toFixed(4),
+      );
 
-      const SPAN = 0.18;
-      const FIRST = 0.22;
-      const FADE = 0.035;
-      const HOLD = 0.13;
       BEATS.forEach((_, i) => {
         const a = FIRST + i * SPAN;
         const rise = ramp(p, a, a + FADE);
@@ -96,8 +118,10 @@ export function ScrollHero() {
         stage.style.setProperty(`--b${i}`, (rise - fall).toFixed(4));
       });
 
-      // Final resolve: role, tagline, CTA.
-      const resolve = ramp(p, 0.78, 0.88);
+      // Final resolve: role, tagline, CTA. Picks up where the last beat
+      // finishes and holds for the rest of the track, so the CTAs are settled
+      // well before the work section arrives.
+      const resolve = ramp(p, LAST_BEAT_END, LAST_BEAT_END + 0.08);
       stage.style.setProperty("--resolve", resolve.toFixed(4));
 
       // Gate hit-testing on readability so invisible layers never eat a click.

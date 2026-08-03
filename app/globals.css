@@ -76,8 +76,11 @@ body {
    frame costs one custom-property write and a compositor pass. */
 
 .scroll-hero {
-  /* Track length sets how much scrolling the sequence takes. */
-  height: 460svh;
+  /* Track length sets how much scrolling the whole sequence takes. Raise it
+     to make each beat linger longer, lower it to move through faster.
+     At 760svh each beat holds for roughly 1.3 screens of scrolling. */
+  --hero-track: 760svh;
+  height: var(--hero-track);
 }
 
 .scroll-hero-stage {
