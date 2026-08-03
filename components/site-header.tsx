@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { site } from "@/content/site";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 const nav = [
   { label: "Work", href: "/#work" },
@@ -9,7 +10,7 @@ const nav = [
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-40 border-b border-border/70 bg-background/80 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-border/70 bg-background/75 backdrop-blur-md">
       <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-5 sm:px-8">
         <Link
           href="/"
@@ -33,11 +34,14 @@ export function SiteHeader() {
             href={site.github}
             target="_blank"
             rel="noreferrer noopener"
-            className="ml-1 rounded-md border border-border px-2.5 py-1.5 text-sm text-muted transition-colors hover:border-border-strong hover:text-foreground sm:px-3"
+            // Hidden on the narrowest screens so the nav plus the theme toggle
+            // still fit. Still reachable from the footer.
+            className="ml-1 hidden rounded-md border border-border px-2.5 py-1.5 text-sm text-muted transition-colors hover:border-border-strong hover:text-foreground sm:inline-block sm:px-3"
           >
             GitHub
             <span className="sr-only"> (opens in a new tab)</span>
           </a>
+          <ThemeToggle />
         </nav>
       </div>
     </header>

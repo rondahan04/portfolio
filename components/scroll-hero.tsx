@@ -170,7 +170,7 @@ export function ScrollHero() {
         ref={stageRef}
         className="scroll-hero-stage sticky top-0 flex h-svh items-center overflow-hidden"
       >
-        <div className="hero-backdrop" aria-hidden="true" />
+        <div className="glow-top" aria-hidden="true" />
 
         <div className="hero-layers relative mx-auto w-full max-w-5xl px-5 sm:px-8">
           {/* Beat 0 - the name */}

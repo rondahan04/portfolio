@@ -1,6 +1,12 @@
 @import "tailwindcss";
 
-:root {
+/* Theme is always resolved to an explicit data-theme by the boot script in
+   layout.tsx, so there is no implicit third state to style. Dark is also the
+   bare :root default, which is what renders if that script ever fails. */
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
   --background: #08090c;
   --surface: #0f1116;
   --surface-2: #14171e;
@@ -11,6 +17,32 @@
   --muted-strong: #b6bbc7;
   --accent: #7c9aff;
   --accent-soft: #1a2138;
+
+  --grid-line: rgba(255, 255, 255, 0.035);
+  --glow: rgba(124, 154, 255, 0.13);
+  --selection: rgba(124, 154, 255, 0.28);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --background: #fbfbfd;
+  --surface: #ffffff;
+  --surface-2: #f3f4f8;
+  --border: #e4e6ed;
+  --border-strong: #cbd0dc;
+  --foreground: #14161c;
+  /* Both greys clear 4.5:1 on --background, so body copy and captions stay
+     legible rather than turning into the usual washed-out light-mode grey. */
+  --muted: #61667a;
+  --muted-strong: #3b4050;
+  /* Darker than the dark-mode accent: #7c9aff only hits ~2:1 on white. */
+  --accent: #3355e0;
+  --accent-soft: #eaeefc;
+
+  --grid-line: rgba(12, 18, 45, 0.055);
+  --glow: rgba(80, 110, 230, 0.1);
+  --selection: rgba(51, 85, 224, 0.18);
 }
 
 @theme inline {
@@ -28,10 +60,6 @@
   --font-mono: var(--font-geist-mono);
 }
 
-html {
-  color-scheme: dark;
-}
-
 body {
   background: var(--background);
   color: var(--foreground);
@@ -39,29 +67,48 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Faint grid + glow behind the hero. Purely decorative. */
-.hero-backdrop {
+/* The tile grid runs behind the entire page, not just the hero. Fixed rather
+   than scrolling so it reads as a surface the content moves over. Sits at the
+   very back; header, main and footer are lifted above it. */
+.page-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 72px 72px;
+}
+
+/* The brighter wash at the top of a section. Applied per section so each major
+   block gets the same lift, instead of it belonging to the hero alone. */
+.glow-top {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background-image:
-    radial-gradient(
-      ellipse 80% 55% at 50% -10%,
-      rgba(124, 154, 255, 0.13),
-      transparent 70%
-    ),
-    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
-  background-size:
-    100% 100%,
-    72px 72px,
-    72px 72px;
+  background-image: radial-gradient(
+    ellipse 80% 55% at 50% -10%,
+    var(--glow),
+    transparent 70%
+  );
   mask-image: linear-gradient(to bottom, black, transparent 85%);
   -webkit-mask-image: linear-gradient(to bottom, black, transparent 85%);
 }
 
 ::selection {
-  background: rgba(124, 154, 255, 0.28);
+  background: var(--selection);
+}
+
+/* Icon swap is driven by the attribute, not React state, so the correct one
+   is painted on the very first frame. */
+.theme-icon-moon,
+:root[data-theme="light"] .theme-icon-sun {
+  display: none;
+}
+
+:root[data-theme="light"] .theme-icon-moon {
+  display: block;
 }
 
 :focus-visible {

@@ -10,8 +10,12 @@ export default function Home() {
       <ScrollHero />
 
       {/* ── Work ───────────────────────────────────────────── */}
-      <section id="work" className="scroll-mt-16 border-t border-border">
-        <div className="mx-auto max-w-5xl px-5 py-20 sm:px-8 sm:py-28">
+      <section
+        id="work"
+        className="relative scroll-mt-16 overflow-hidden border-t border-border"
+      >
+        <div className="glow-top" aria-hidden="true" />
+        <div className="relative mx-auto max-w-5xl px-5 py-20 sm:px-8 sm:py-28">
           <Reveal>
             <div className="mb-12 flex items-baseline justify-between gap-4 border-b border-border pb-5">
               <h2 className="text-2xl font-semibold tracking-[-0.02em] sm:text-4xl">

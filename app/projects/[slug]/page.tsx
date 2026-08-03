@@ -42,7 +42,7 @@ export default async function ProjectPage({ params }: Props) {
     <article>
       {/* ── Header ─────────────────────────────────────────── */}
       <header className="relative overflow-hidden border-b border-border">
-        <div className="hero-backdrop" aria-hidden="true" />
+        <div className="glow-top" aria-hidden="true" />
         <div className="relative mx-auto max-w-3xl px-5 pb-12 pt-12 sm:px-8 sm:pb-16 sm:pt-16">
           <Link
             href="/#work"

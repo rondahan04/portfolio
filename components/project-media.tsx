@@ -109,6 +109,7 @@ export function ProjectMedia({
         fill
         sizes={sizes}
         preload={preload}
+        unoptimized={media.transparent}
         className={className}
       />
     );
@@ -121,6 +122,7 @@ export function ProjectMedia({
       width={1400}
       height={900}
       sizes={sizes}
+      unoptimized={media.transparent}
       className={className}
     />
   );

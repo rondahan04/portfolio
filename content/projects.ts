@@ -18,6 +18,14 @@ export type Media = {
   caption?: string;
   /** Logos and diagrams must not be cropped. Defaults to "cover". */
   fit?: "contain" | "cover";
+  /**
+   * Set when the image relies on its alpha channel. The Next image optimizer
+   * will happily re-encode to JPEG depending on the client's Accept header,
+   * and JPEG has no alpha, so a transparent logo comes back with a white box
+   * baked in. These files are already hand-optimized webp, so skipping the
+   * optimizer costs nothing and keeps the transparency.
+   */
+  transparent?: boolean;
 };
 
 export type Project = {
@@ -77,6 +85,7 @@ export const projects: Project[] = [
       src: "/projects/scrapegoat-logo.webp",
       alt: "ScrapeGoat logo",
       fit: "contain",
+      transparent: true,
     },
     stack: [
       {
