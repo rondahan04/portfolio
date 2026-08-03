@@ -3,6 +3,11 @@ export const site = {
   role: "Full-Stack Engineer",
   location: "Israel",
   email: "ron.dahan04@gmail.com",
+  /** E.164, which is what tel: links and wa.me both expect. */
+  phone: "+972544549482",
+  phoneDisplay: "+972 54-454-9482",
+  /** wa.me takes the number with no plus and no separators. */
+  whatsapp: "https://wa.me/972544549482",
   github: "https://github.com/rondahan04",
   githubHandle: "rondahan04",
   /**

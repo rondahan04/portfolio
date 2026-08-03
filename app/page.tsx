@@ -4,6 +4,7 @@ import { ProjectCard } from "@/components/project-card";
 import { ScrollHero } from "@/components/scroll-hero";
 import { Reveal } from "@/components/reveal";
 import { GitHubStats } from "@/components/github-stats";
+import { WhatsAppMark } from "@/components/whatsapp-mark";
 
 export default function Home() {
   return (
@@ -126,6 +127,23 @@ export default function Home() {
               className="rounded-lg bg-foreground px-5 py-2.5 text-sm font-medium text-background transition-opacity hover:opacity-90"
             >
               {site.email}
+            </a>
+            <a
+              href={site.whatsapp}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="inline-flex items-center gap-2 rounded-lg border border-border bg-surface px-5 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-border-strong hover:bg-surface-2"
+            >
+              <WhatsAppMark />
+              WhatsApp
+              <span className="sr-only"> (opens in a new tab)</span>
+            </a>
+            {/* tel: so it dials on a phone and is still copyable on desktop. */}
+            <a
+              href={`tel:${site.phone}`}
+              className="rounded-lg border border-border px-5 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-border-strong hover:bg-surface"
+            >
+              {site.phoneDisplay}
             </a>
             <a
               href={site.github}
