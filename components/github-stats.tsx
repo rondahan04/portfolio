@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useState } from "react";
+import { Fragment, useCallback, useState } from "react";
 import { site } from "@/content/site";
 
 /**
@@ -40,6 +40,24 @@ function langsUrl(theme: "dark" | "light") {
 
 export function GitHubStats() {
   const [failed, setFailed] = useState(false);
+  /*
+   * The cards come from a third party that takes a couple of seconds to
+   * respond. Painting the bordered panel before they arrive shows a large
+   * empty box, which reads as broken. The space is still reserved, so nothing
+   * shifts when they land: only the chrome waits.
+   */
+  const [loaded, setLoaded] = useState(false);
+
+  /*
+   * onLoad alone is not enough. A cached image can finish decoding before
+   * React attaches the handler, in which case the event never fires and the
+   * panel stays invisible for good. This ref catches that case by asking the
+   * node whether it is already done. naturalWidth guards against the
+   * display:none variant, which reports complete without ever having loaded.
+   */
+  const markLoadedIfAlreadyComplete = useCallback((node: HTMLImageElement | null) => {
+    if (node?.complete && node.naturalWidth > 0) setLoaded(true);
+  }, []);
 
   if (failed) return null;
 
@@ -72,7 +90,11 @@ export function GitHubStats() {
         href={site.github}
         target="_blank"
         rel="noreferrer noopener"
-        className="mt-5 flex flex-wrap items-center gap-x-8 gap-y-4 rounded-xl border border-border bg-surface/60 p-5 transition-colors hover:border-border-strong hover:bg-surface"
+        className={`mt-5 flex flex-wrap items-center gap-x-8 gap-y-4 rounded-xl border p-5 transition-all duration-500 ${
+          loaded
+            ? "border-border bg-surface/60 opacity-100 hover:border-border-strong hover:bg-surface"
+            : "pointer-events-none border-transparent opacity-0"
+        }`}
       >
         {cards.map((card) => (
           <Fragment key={card.key}>
@@ -85,7 +107,9 @@ export function GitHubStats() {
               alt={card.alt}
               width={card.width}
               height={card.height}
+              ref={markLoadedIfAlreadyComplete}
               loading="lazy"
+              onLoad={() => setLoaded(true)}
               onError={() => setFailed(true)}
               className="gh-card-dark h-auto max-w-full"
             />
@@ -96,7 +120,9 @@ export function GitHubStats() {
               aria-hidden="true"
               width={card.width}
               height={card.height}
+              ref={markLoadedIfAlreadyComplete}
               loading="lazy"
+              onLoad={() => setLoaded(true)}
               onError={() => setFailed(true)}
               className="gh-card-light h-auto max-w-full"
             />

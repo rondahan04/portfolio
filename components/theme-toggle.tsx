@@ -54,7 +54,8 @@ export function ThemeToggle() {
       onClick={toggle}
       aria-label={`Switch to ${next} theme`}
       title={`Switch to ${next} theme`}
-      className="flex h-8 w-8 items-center justify-center rounded-md border border-border text-muted transition-colors hover:border-border-strong hover:text-foreground"
+      // 44px square on touch, tighter on desktop where a cursor is precise.
+      className="flex h-11 w-11 items-center justify-center rounded-md border border-border text-muted transition-colors hover:border-border-strong hover:text-foreground lg:h-8 lg:w-8"
     >
       {/* Sun: shown in dark mode, because it's the thing you'd switch to. */}
       <svg

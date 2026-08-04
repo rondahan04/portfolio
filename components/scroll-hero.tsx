@@ -227,13 +227,13 @@ export function ScrollHero() {
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <a
                 href="#work"
-                className="rounded-lg bg-foreground px-5 py-2.5 text-sm font-medium text-background transition-opacity hover:opacity-90"
+                className="inline-flex min-h-11 items-center rounded-lg bg-foreground px-5 py-2.5 text-sm font-medium text-background transition-opacity hover:opacity-90"
               >
                 See the work
               </a>
               <a
                 href={`mailto:${site.email}`}
-                className="rounded-lg border border-border px-5 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-border-strong hover:bg-surface"
+                className="inline-flex min-h-11 items-center rounded-lg border border-border px-5 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-border-strong hover:bg-surface"
               >
                 Get in touch
               </a>

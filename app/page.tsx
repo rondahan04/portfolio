@@ -124,7 +124,7 @@ export default function Home() {
           <div className="mt-9 flex flex-wrap gap-3">
             <a
               href={`mailto:${site.email}`}
-              className="rounded-lg bg-foreground px-5 py-2.5 text-sm font-medium text-background transition-opacity hover:opacity-90"
+              className="inline-flex min-h-11 items-center rounded-lg bg-foreground px-5 py-2.5 text-sm font-medium text-background transition-opacity hover:opacity-90"
             >
               {site.email}
             </a>
@@ -132,7 +132,7 @@ export default function Home() {
               href={site.whatsapp}
               target="_blank"
               rel="noreferrer noopener"
-              className="inline-flex items-center gap-2 rounded-lg border border-border bg-surface px-5 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-border-strong hover:bg-surface-2"
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border bg-surface px-5 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-border-strong hover:bg-surface-2"
             >
               <WhatsAppMark />
               WhatsApp
@@ -141,7 +141,7 @@ export default function Home() {
             {/* tel: so it dials on a phone and is still copyable on desktop. */}
             <a
               href={`tel:${site.phone}`}
-              className="rounded-lg border border-border px-5 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-border-strong hover:bg-surface"
+              className="inline-flex min-h-11 items-center rounded-lg border border-border px-5 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-border-strong hover:bg-surface"
             >
               {site.phoneDisplay}
             </a>
@@ -149,7 +149,7 @@ export default function Home() {
               href={site.github}
               target="_blank"
               rel="noreferrer noopener"
-              className="rounded-lg border border-border px-5 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-border-strong hover:bg-surface"
+              className="inline-flex min-h-11 items-center rounded-lg border border-border px-5 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-border-strong hover:bg-surface"
             >
               GitHub
               <span className="sr-only"> (opens in a new tab)</span>

@@ -8,9 +8,11 @@ export function SiteFooter() {
           © {new Date().getFullYear()} {site.name}
         </p>
         <div className="flex items-center gap-5">
+          {/* Padding + negative margin grows the tap target to 44px without
+              changing the footer's visual spacing. These were 16px tall. */}
           <a
             href={`mailto:${site.email}`}
-            className="font-mono text-xs text-muted transition-colors hover:text-foreground"
+            className="-my-3 flex min-h-11 items-center py-3 font-mono text-xs text-muted transition-colors hover:text-foreground"
           >
             {site.email}
           </a>
@@ -18,7 +20,7 @@ export function SiteFooter() {
             href={site.github}
             target="_blank"
             rel="noreferrer noopener"
-            className="font-mono text-xs text-muted transition-colors hover:text-foreground"
+            className="-my-3 flex min-h-11 items-center py-3 font-mono text-xs text-muted transition-colors hover:text-foreground"
           >
             github/{site.githubHandle}
           </a>

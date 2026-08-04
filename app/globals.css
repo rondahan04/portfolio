@@ -141,6 +141,16 @@ body {
   height: var(--hero-track);
 }
 
+/* A phone viewport is shorter, so the same track costs far more swipes: 760svh
+   put the first project 7.7 screens down. Thumb-scrolling is the scarce
+   resource on mobile, so the sequence is tightened there and desktop pacing
+   is left as tuned. */
+@media (max-width: 40rem) {
+  .scroll-hero {
+    --hero-track: 480svh;
+  }
+}
+
 .scroll-hero-stage {
   --p: 0;
   --name-out: 0;
