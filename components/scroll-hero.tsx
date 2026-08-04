@@ -19,24 +19,26 @@ import { site } from "@/content/site";
  * every beat renders at rest. No pinning, no transforms, nothing moves.
  */
 
+/* Order mirrors the project list, so the hero introduces them in the same
+   sequence the work section shows them. */
 const BEATS = [
   {
-    tag: "01 / scrapegoat",
+    tag: "01 / icy tower",
+    line: "A platformer, and an AI that plays it.",
+    detail:
+      "A browser game built without an engine, then a neural network evolved to climb it. Also playable with your hands over a webcam.",
+  },
+  {
+    tag: "02 / scrapegoat",
     line: "Live price comparison.",
     detail:
       "Searches Amazon, Best Buy, Walmart and Newegg at once and returns the price, rating and review count from each.",
   },
   {
-    tag: "02 / table tennis analyzer",
+    tag: "03 / table tennis analyzer",
     line: "Match analytics from video.",
     detail:
       "Tracks both players and the ball through broadcast footage, reads the scoreboard, and returns a score chart and a position heatmap.",
-  },
-  {
-    tag: "03 / icy tower",
-    line: "A platformer, and an AI that plays it.",
-    detail:
-      "A browser game built without an engine, then a neural network evolved to climb it. Also playable with your hands over a webcam.",
   },
   {
     tag: "04 / plantai",

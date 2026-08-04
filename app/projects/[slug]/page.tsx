@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { getProject, projects } from "@/content/projects";
 import { ProjectMedia } from "@/components/project-media";
 import { GitHubMark } from "@/components/github-mark";
+import { FlowDiagram } from "@/components/flow-diagram";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -42,7 +43,16 @@ export default async function ProjectPage({ params }: Props) {
   return (
     <article>
       {/* ── Header ─────────────────────────────────────────── */}
-      <header className="relative overflow-hidden border-b border-border">
+      <header
+        data-accent
+        style={
+          {
+            "--accent-dark": project.accent.dark,
+            "--accent-light": project.accent.light,
+          } as React.CSSProperties
+        }
+        className="relative overflow-hidden border-b border-border"
+      >
         <div className="glow-top" aria-hidden="true" />
         <div className="relative mx-auto max-w-3xl px-5 pb-12 pt-12 sm:px-8 sm:pb-16 sm:pt-16">
           <Link
@@ -146,6 +156,27 @@ export default async function ProjectPage({ params }: Props) {
             })}
           </ol>
         </section>
+
+        {/* The same system as a shape. Sits under the numbered walk-through
+            because it answers a different question: not what each step does,
+            but where the thing branches. */}
+        {project.diagram ? (
+          <section
+            className="mt-16"
+            data-accent
+            style={
+              {
+                "--accent-dark": project.accent.dark,
+                "--accent-light": project.accent.light,
+              } as React.CSSProperties
+            }
+          >
+            <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">
+              The shape of it
+            </h2>
+            <FlowDiagram diagram={project.diagram} />
+          </section>
+        ) : null}
 
         {/* Tech choices */}
         <section className="mt-16">

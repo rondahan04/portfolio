@@ -100,6 +100,17 @@ body {
   background: var(--selection);
 }
 
+/* Per-project accent. A scope sets --accent-dark/--accent-light inline, and
+   these rules pick the one matching the active theme. Anything inside using
+   text-accent picks it up; everything outside keeps the site accent. */
+[data-accent] {
+  --accent: var(--accent-dark);
+}
+
+:root[data-theme="light"] [data-accent] {
+  --accent: var(--accent-light);
+}
+
 /* Icon swap is driven by the attribute, not React state, so the correct one
    is painted on the very first frame. */
 .theme-icon-moon,

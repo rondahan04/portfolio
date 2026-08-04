@@ -32,9 +32,37 @@ export type Media = {
   transparent?: boolean;
 };
 
+/**
+ * Per-project accent. Both values are verified above 4.5:1 against their own
+ * theme background, so the tagline stays readable rather than becoming
+ * decorative colour. Applied to the tagline and the card's index rule only:
+ * the rest of the page keeps the site accent, so five projects read as five
+ * identities inside one system rather than five different designs.
+ */
+export type Accent = { dark: string; light: string };
+
+/**
+ * A pipeline as rows flowing top to bottom.
+ *
+ * A row holds one node, or several when work happens in parallel. The
+ * connector above a row can be labelled, which is what carries the shape the
+ * numbered prose cannot: "if empty" marks a fallback cascade, "in parallel"
+ * marks a fan-out. `dim` marks a node that only runs when the one beside it
+ * failed.
+ */
+export type Diagram = {
+  caption: string;
+  rows: {
+    /** Label on the connector entering this row. */
+    edge?: string;
+    nodes: { label: string; note?: string; dim?: boolean }[];
+  }[];
+};
+
 export type Project = {
   slug: string;
   title: string;
+  accent: Accent;
   /** Shown under the title everywhere. One line, concrete. */
   tagline: string;
   /** 1-2 sentences for the card and for page metadata. */
@@ -47,6 +75,8 @@ export type Project = {
   what: string;
   /** Ordered walk through the system, start to finish. */
   architecture: Step[];
+  /** The same system as a shape. Shows branching the prose list cannot. */
+  diagram?: Diagram;
   /** The decisions worth defending: why this tool, why this approach. */
   techNotes: Step[];
   stack: { label: string; items: string[] }[];
@@ -68,197 +98,9 @@ export type Project = {
 export const projects: Project[] = [
   // ──────────────────────────────────────────────────────────────
   {
-    slug: "scrapegoat",
-    title: "ScrapeGoat",
-    tagline: "Live price comparison across four retailers that actively block scrapers",
-    summary:
-      "Type a product name and get the price, rating, and review count from Amazon, Best Buy, Walmart, and Newegg side by side, pulled live rather than from a stale database.",
-    year: "2026",
-    tags: ["Python", "FastAPI", "Playwright", "Next.js"],
-
-    what: "Type a product name and ScrapeGoat searches Amazon, Best Buy, Walmart and Newegg at the same time, then shows the price, rating and review count from each one side by side. Everything is fetched live at the moment you ask, not read out of a cached database. Every result also carries the method that produced it and a trust score, so a solid number is distinguishable from a shaky one.",
-
-    architecture: [
-      {
-        title: "Submit a job, do not block",
-        text: "A full run takes 30 to 90 seconds, longer than a browser will hold a request open. The FastAPI layer creates a job, returns an ID straight away, and the frontend polls it.",
-      },
-      {
-        title: "Fan out across retailers",
-        text: "The orchestrator runs all four sites in parallel threads rather than in sequence, so total time is the slowest site instead of the sum of all four.",
-      },
-      {
-        title: "Extract with a four-stage fallback",
-        text: "Per site, strategies fire cheapest first and each only runs if the previous returned nothing: httpx + BeautifulSoup, then Playwright, then LLM text extraction, then Firecrawl.",
-      },
-      {
-        title: "Match the right product",
-        text: "rapidfuzz shortlists candidates by title similarity, then a second LLM pass checks the candidate really is the same product and rejects cases, cables and bundles.",
-      },
-      {
-        title: "Score every result",
-        text: "Each price records which stage produced it plus a trust score, so a wrong number can be traced to a stage from the payload instead of from logs.",
-      },
-      {
-        title: "Stream progress back",
-        text: "The Next.js UI polls the job and renders a live timeline of what each site is doing, so a 60 second wait reads as working rather than broken.",
-      },
-    ],
-
-    techNotes: [
-      {
-        title: "Playwright, because HTTP is not enough",
-        text: "Plenty of retail pages return 200 with no price in the HTML, because the price is injected by JavaScript a moment later. A real browser sees what a user sees.",
-      },
-      {
-        title: "The LLM is a fallback, not the default",
-        text: "Model calls are the slowest and most expensive stage, so they only fire when parsing has already failed. Most requests never reach them.",
-      },
-      {
-        title: "Anti-bot handling",
-        text: "Rotating browser profiles, simulated mouse movement and scroll with human timing, and page-settle heuristics that wait for the DOM to stop changing instead of for a fixed timeout. Scrapling covers fetcher-level fingerprinting.",
-      },
-      {
-        title: "Fuzzy matching alone was not safe",
-        text: "Title similarity confidently returned the wrong product often enough that it could not ship on its own, which is why the verification pass exists.",
-      },
-    ],
-
-    metrics: [
-      { value: "4", label: "fallback extraction stages" },
-      { value: "4", label: "retailers supported" },
-      { value: "90s", label: "slowest scrape, run as a background job" },
-    ],
-
-    structure: [
-      { path: "main.py", note: "CLI entry: takes a query, prints the comparison" },
-      { path: "orchestrator.py", note: "Runs all four retailers in parallel" },
-      { path: "site_runner.py", note: "Per site: search, pick best match, extract" },
-      { path: "sites/", note: "One HTML adapter per retailer" },
-      { path: "extraction/", note: "The four-stage fallback and trust scoring" },
-      { path: "matching/", note: "Fuzzy title scoring; rejects bundles and accessories" },
-      { path: "api/", note: "FastAPI job server with live progress polling" },
-      { path: "web/", note: "Next.js UI: results, timeline, trust badges" },
-    ],
-
-    links: [{ label: "Repo", href: `${GH}/shopping_websites_scraper` }],
-
-    cover: {
-      src: "/projects/scrapegoat-logo.webp",
-      alt: "ScrapeGoat logo",
-      fit: "contain",
-      transparent: true,
-    },
-
-    stack: [
-      {
-        label: "Backend",
-        items: ["Python", "FastAPI", "Playwright", "Scrapling", "httpx", "BeautifulSoup", "pydantic"],
-      },
-      { label: "Frontend", items: ["Next.js", "TypeScript", "React"] },
-      { label: "Services", items: ["OpenAI API", "Firecrawl"] },
-      { label: "Matching", items: ["rapidfuzz", "LLM verification pass"] },
-    ],
-
-    honestly:
-      "No automated test suite. The parts most worth testing are the ones that talk to live websites, and I had not found a mocking strategy I trusted. Running it end to end needs OpenAI and Firecrawl API keys.",
-  },
-
-  // ──────────────────────────────────────────────────────────────
-  {
-    slug: "table-tennis-analyzer",
-    title: "Table Tennis Analyzer",
-    tagline: "Turns broadcast match footage into player tracking, score charts, and heatmaps",
-    summary:
-      "Give it a table tennis video and it returns an annotated replay, a score chart read straight off the scoreboard, and a position heatmap, with no manual tagging.",
-    year: "2026",
-    tags: ["Computer Vision", "YOLOv8", "OCR", "React"],
-
-    what: "Feed it a table tennis video and it produces match analytics without anyone tagging events by hand. It tracks both players and the ball, reads the scoreboard directly off the screen, and returns an annotated replay, a score progression chart and a position heatmap. A small React page pulls those outputs together into a match recap.",
-
-    architecture: [
-      {
-        title: "Track the players",
-        text: "YOLOv8-pose gives full skeletons rather than boxes. The table splits the frame, so the leftmost and rightmost centroids identify the two players without needing a tracker with identity memory.",
-      },
-      {
-        title: "Detect the ball with a custom model",
-        text: "Frames are extracted from source video, labelled in Roboflow, and used to train a dedicated YOLO detector. This is the part that decides whether the whole pipeline works.",
-      },
-      {
-        title: "Read the scoreboard",
-        text: "EasyOCR runs on a cropped scoreboard region, sampled every N frames rather than every frame, and reconstructs the score over time.",
-      },
-      {
-        title: "Throw out the frames that lie",
-        text: "A validity check drops replays, crowd shots and graphics before they inject nonsense readings, and a frozen-frame detector ends the pass early instead of grinding through a static end card.",
-      },
-      {
-        title: "Collapse to one series",
-        text: "Readings become a single monotonic number, games won times ten plus points, which makes the chart trivial to plot and makes a bad OCR read obvious as a spike.",
-      },
-      {
-        title: "Render the outputs",
-        text: "Ball trails are coloured blue to yellow to red by inferred speed. A second pass goes back over the segment and cuts a 15 second clip around the fastest shot.",
-      },
-    ],
-
-    techNotes: [
-      {
-        title: "The ball needed a custom detector",
-        text: "A table tennis ball is a handful of pixels moving fast enough to motion-blur. No off-the-shelf model finds it reliably, so building a dataset was unavoidable.",
-      },
-      {
-        title: "OCR instead of rally detection",
-        text: "The score is already rendered on screen every frame. Reading it is a far smaller problem than inferring points from play.",
-      },
-      {
-        title: "Sampling every N frames",
-        text: "A score changes a few dozen times in a match. Running OCR on all of them is almost entirely wasted compute.",
-      },
-      {
-        title: "Two passes for the fastest shot",
-        text: "You cannot know the maximum speed until the whole segment has been scanned, so the clip is cut on a second pass.",
-      },
-    ],
-
-    metrics: [
-      { value: "2", label: "models (1 custom-trained)" },
-      { value: "3", label: "outputs per match: video, chart, heatmap" },
-      { value: "0", label: "manual tagging required" },
-    ],
-
-    structure: [
-      {
-        path: "table_tennis_analyzer.py",
-        note: "Main pipeline: pose, ball trail, scoreboard OCR",
-      },
-      { path: "generate_ball_csv.py", note: "Per-frame ball track, despiked and gap-filled" },
-      { path: "ball_track_helpers.py", note: "Shared ball inference, device pick, smoothing" },
-      { path: "generate_heatmap.py", note: "Renders player density over a gameplay frame" },
-      { path: "train_ball_model.py", note: "Trains the custom YOLO ball detector" },
-      { path: "extract_frames.py", note: "Pulls evenly spaced frames for labelling" },
-      { path: "web/", note: "React recap site, charts the score CSV" },
-    ],
-
-    links: [{ label: "Repo", href: `${GH}/TableTennisAnalyzer` }],
-
-    // Media pending. Annotated stills and the walkthrough clip go here.
-
-    stack: [
-      { label: "Vision", items: ["Ultralytics YOLOv8", "OpenCV", "EasyOCR"] },
-      { label: "Data", items: ["NumPy", "SciPy", "Matplotlib", "Roboflow"] },
-      { label: "Frontend", items: ["Vite", "React", "TypeScript", "Chart.js"] },
-    ],
-
-    honestly:
-      "The trained ball weights and the labelled dataset are not in the repo, so it will not run straight from a clone. No automated tests either. The pipeline is validated by watching the annotated output, which catches real errors but is not a substitute for a test suite.",
-  },
-
-  // ──────────────────────────────────────────────────────────────
-  {
     slug: "icy-tower",
     title: "Icy Tower - Game & Neuroevolution AI",
+    accent: { dark: "#b39aff", light: "#6132c9" },
     tagline: "A physics platformer written from scratch, then a network evolved to play it",
     summary:
       "A browser platformer built with no game engine, plus a neural network taught to climb it by a genetic algorithm, reaching floor 179 after 2,000 generations.",
@@ -304,6 +146,30 @@ export const projects: Project[] = [
         text: "Evolved weights serialise to JSON that both runtimes read, so the network trained in Python is the same one that plays in the browser.",
       },
     ],
+
+    diagram: {
+      caption:
+        "The two repos are one system. The Python port exists so training can run without a browser, and best_weights.json is the only thing that crosses between them.",
+      rows: [
+        { nodes: [{ label: "game.js", note: "canvas, hand-written physics" }] },
+        {
+          edge: "ported to",
+          nodes: [{ label: "icy_tower.py", note: "same physics, headless" }],
+        },
+        {
+          edge: "2,000 generations",
+          nodes: [
+            { label: "genetic_algorithm.py", note: "200 pop, 10% elites" },
+            { label: "neural_net.py", note: "14-16-8-3" },
+          ],
+        },
+        { edge: "writes", nodes: [{ label: "best_weights.json", note: "the bridge" }] },
+        {
+          edge: "read back by",
+          nodes: [{ label: "Browser AI mode", note: "same weights, live" }],
+        },
+      ],
+    },
 
     techNotes: [
       {
@@ -400,11 +266,266 @@ export const projects: Project[] = [
     honestly:
       "The whole game lives in a single game.js file. Splitting it into modules is the top item on its own roadmap and I have not done it. The sprites and sounds come from the original Icy Tower, so this stays a personal learning project rather than anything I would publish as my own artwork.",
   },
+  // ──────────────────────────────────────────────────────────────
+  {
+    slug: "scrapegoat",
+    title: "ScrapeGoat",
+    accent: { dark: "#f0b45e", light: "#8a5300" },
+    tagline: "Live price comparison across four retailers that actively block scrapers",
+    summary:
+      "Type a product name and get the price, rating, and review count from Amazon, Best Buy, Walmart, and Newegg side by side, pulled live rather than from a stale database.",
+    year: "2026",
+    tags: ["Python", "FastAPI", "Playwright", "Next.js"],
 
+    what: "Type a product name and ScrapeGoat searches Amazon, Best Buy, Walmart and Newegg at the same time, then shows the price, rating and review count from each one side by side. Everything is fetched live at the moment you ask, not read out of a cached database. Every result also carries the method that produced it and a trust score, so a solid number is distinguishable from a shaky one.",
+
+    architecture: [
+      {
+        title: "Submit a job, do not block",
+        text: "A full run takes 30 to 90 seconds, longer than a browser will hold a request open. The FastAPI layer creates a job, returns an ID straight away, and the frontend polls it.",
+      },
+      {
+        title: "Fan out across retailers",
+        text: "The orchestrator runs all four sites in parallel threads rather than in sequence, so total time is the slowest site instead of the sum of all four.",
+      },
+      {
+        title: "Extract with a four-stage fallback",
+        text: "Per site, strategies fire cheapest first and each only runs if the previous returned nothing: httpx + BeautifulSoup, then Playwright, then LLM text extraction, then Firecrawl.",
+      },
+      {
+        title: "Match the right product",
+        text: "rapidfuzz shortlists candidates by title similarity, then a second LLM pass checks the candidate really is the same product and rejects cases, cables and bundles.",
+      },
+      {
+        title: "Score every result",
+        text: "Each price records which stage produced it plus a trust score, so a wrong number can be traced to a stage from the payload instead of from logs.",
+      },
+      {
+        title: "Stream progress back",
+        text: "The Next.js UI polls the job and renders a live timeline of what each site is doing, so a 60 second wait reads as working rather than broken.",
+      },
+    ],
+
+    diagram: {
+      caption:
+        "Each extraction stage only runs if the one above it came back empty, so a cheap fetch handles most pages and the expensive stages stay rare. Every result records which stage produced it.",
+      rows: [
+        { nodes: [{ label: "Search query", note: "CLI or web UI" }] },
+        {
+          edge: "in parallel",
+          nodes: [
+            { label: "Amazon" },
+            { label: "Best Buy" },
+            { label: "Walmart" },
+            { label: "Newegg" },
+          ],
+        },
+        {
+          edge: "per site, cheapest first",
+          nodes: [{ label: "httpx + BeautifulSoup", note: "static HTML" }],
+        },
+        { edge: "if empty", nodes: [{ label: "Playwright", note: "real browser", dim: true }] },
+        {
+          edge: "if empty",
+          nodes: [{ label: "LLM extraction", note: "from visible text", dim: true }],
+        },
+        { edge: "if empty", nodes: [{ label: "Firecrawl", note: "managed API", dim: true }] },
+        {
+          edge: "then",
+          nodes: [
+            { label: "rapidfuzz", note: "shortlist by title" },
+            { label: "LLM verify", note: "reject wrong product" },
+          ],
+        },
+        { nodes: [{ label: "Price + method + trust score" }] },
+      ],
+    },
+
+    techNotes: [
+      {
+        title: "Playwright, because HTTP is not enough",
+        text: "Plenty of retail pages return 200 with no price in the HTML, because the price is injected by JavaScript a moment later. A real browser sees what a user sees.",
+      },
+      {
+        title: "The LLM is a fallback, not the default",
+        text: "Model calls are the slowest and most expensive stage, so they only fire when parsing has already failed. Most requests never reach them.",
+      },
+      {
+        title: "Anti-bot handling",
+        text: "Rotating browser profiles, simulated mouse movement and scroll with human timing, and page-settle heuristics that wait for the DOM to stop changing instead of for a fixed timeout. Scrapling covers fetcher-level fingerprinting.",
+      },
+      {
+        title: "Fuzzy matching alone was not safe",
+        text: "Title similarity confidently returned the wrong product often enough that it could not ship on its own, which is why the verification pass exists.",
+      },
+    ],
+
+    metrics: [
+      { value: "4", label: "fallback extraction stages" },
+      { value: "4", label: "retailers supported" },
+      { value: "90s", label: "slowest scrape, run as a background job" },
+    ],
+
+    structure: [
+      { path: "main.py", note: "CLI entry: takes a query, prints the comparison" },
+      { path: "orchestrator.py", note: "Runs all four retailers in parallel" },
+      { path: "site_runner.py", note: "Per site: search, pick best match, extract" },
+      { path: "sites/", note: "One HTML adapter per retailer" },
+      { path: "extraction/", note: "The four-stage fallback and trust scoring" },
+      { path: "matching/", note: "Fuzzy title scoring; rejects bundles and accessories" },
+      { path: "api/", note: "FastAPI job server with live progress polling" },
+      { path: "web/", note: "Next.js UI: results, timeline, trust badges" },
+    ],
+
+    links: [{ label: "Repo", href: `${GH}/shopping_websites_scraper` }],
+
+    cover: {
+      src: "/projects/scrapegoat-logo.webp",
+      alt: "ScrapeGoat logo",
+      fit: "contain",
+      transparent: true,
+    },
+
+    stack: [
+      {
+        label: "Backend",
+        items: ["Python", "FastAPI", "Playwright", "Scrapling", "httpx", "BeautifulSoup", "pydantic"],
+      },
+      { label: "Frontend", items: ["Next.js", "TypeScript", "React"] },
+      { label: "Services", items: ["OpenAI API", "Firecrawl"] },
+      { label: "Matching", items: ["rapidfuzz", "LLM verification pass"] },
+    ],
+
+    honestly:
+      "No automated test suite. The parts most worth testing are the ones that talk to live websites, and I had not found a mocking strategy I trusted. Running it end to end needs OpenAI and Firecrawl API keys.",
+  },
+  // ──────────────────────────────────────────────────────────────
+  {
+    slug: "table-tennis-analyzer",
+    title: "Table Tennis Analyzer",
+    accent: { dark: "#5fd4d0", light: "#0a6b67" },
+    tagline: "Turns broadcast match footage into player tracking, score charts, and heatmaps",
+    summary:
+      "Give it a table tennis video and it returns an annotated replay, a score chart read straight off the scoreboard, and a position heatmap, with no manual tagging.",
+    year: "2026",
+    tags: ["Computer Vision", "YOLOv8", "OCR", "React"],
+
+    what: "Feed it a table tennis video and it produces match analytics without anyone tagging events by hand. It tracks both players and the ball, reads the scoreboard directly off the screen, and returns an annotated replay, a score progression chart and a position heatmap. A small React page pulls those outputs together into a match recap.",
+
+    architecture: [
+      {
+        title: "Track the players",
+        text: "YOLOv8-pose gives full skeletons rather than boxes. The table splits the frame, so the leftmost and rightmost centroids identify the two players without needing a tracker with identity memory.",
+      },
+      {
+        title: "Detect the ball with a custom model",
+        text: "Frames are extracted from source video, labelled in Roboflow, and used to train a dedicated YOLO detector. This is the part that decides whether the whole pipeline works.",
+      },
+      {
+        title: "Read the scoreboard",
+        text: "EasyOCR runs on a cropped scoreboard region, sampled every N frames rather than every frame, and reconstructs the score over time.",
+      },
+      {
+        title: "Throw out the frames that lie",
+        text: "A validity check drops replays, crowd shots and graphics before they inject nonsense readings, and a frozen-frame detector ends the pass early instead of grinding through a static end card.",
+      },
+      {
+        title: "Collapse to one series",
+        text: "Readings become a single monotonic number, games won times ten plus points, which makes the chart trivial to plot and makes a bad OCR read obvious as a spike.",
+      },
+      {
+        title: "Render the outputs",
+        text: "Ball trails are coloured blue to yellow to red by inferred speed. A second pass goes back over the segment and cuts a 15 second clip around the fastest shot.",
+      },
+    ],
+
+    diagram: {
+      caption:
+        "Three passes run over the same footage and answer different questions. The validity filter sits between detection and output so replays and crowd shots never reach the score series.",
+      rows: [
+        { nodes: [{ label: "Match video" }] },
+        {
+          edge: "three passes",
+          nodes: [
+            { label: "YOLOv8-pose", note: "both players" },
+            { label: "Custom YOLO", note: "the ball" },
+            { label: "EasyOCR", note: "scoreboard, every N frames" },
+          ],
+        },
+        {
+          edge: "discard non-gameplay",
+          nodes: [{ label: "Validity filter", note: "replays, crowd, graphics" }],
+        },
+        {
+          edge: "collapse to one series",
+          nodes: [{ label: "(games x 10) + points", note: "monotonic, spikes = bad reads" }],
+        },
+        {
+          nodes: [
+            { label: "Annotated video", note: "skeletons, speed-coloured trail" },
+            { label: "Score chart" },
+            { label: "Position heatmap" },
+          ],
+        },
+      ],
+    },
+
+    techNotes: [
+      {
+        title: "The ball needed a custom detector",
+        text: "A table tennis ball is a handful of pixels moving fast enough to motion-blur. No off-the-shelf model finds it reliably, so building a dataset was unavoidable.",
+      },
+      {
+        title: "OCR instead of rally detection",
+        text: "The score is already rendered on screen every frame. Reading it is a far smaller problem than inferring points from play.",
+      },
+      {
+        title: "Sampling every N frames",
+        text: "A score changes a few dozen times in a match. Running OCR on all of them is almost entirely wasted compute.",
+      },
+      {
+        title: "Two passes for the fastest shot",
+        text: "You cannot know the maximum speed until the whole segment has been scanned, so the clip is cut on a second pass.",
+      },
+    ],
+
+    metrics: [
+      { value: "2", label: "models (1 custom-trained)" },
+      { value: "3", label: "outputs per match: video, chart, heatmap" },
+      { value: "0", label: "manual tagging required" },
+    ],
+
+    structure: [
+      {
+        path: "table_tennis_analyzer.py",
+        note: "Main pipeline: pose, ball trail, scoreboard OCR",
+      },
+      { path: "generate_ball_csv.py", note: "Per-frame ball track, despiked and gap-filled" },
+      { path: "ball_track_helpers.py", note: "Shared ball inference, device pick, smoothing" },
+      { path: "generate_heatmap.py", note: "Renders player density over a gameplay frame" },
+      { path: "train_ball_model.py", note: "Trains the custom YOLO ball detector" },
+      { path: "extract_frames.py", note: "Pulls evenly spaced frames for labelling" },
+      { path: "web/", note: "React recap site, charts the score CSV" },
+    ],
+
+    links: [{ label: "Repo", href: `${GH}/TableTennisAnalyzer` }],
+
+    // Media pending. Annotated stills and the walkthrough clip go here.
+
+    stack: [
+      { label: "Vision", items: ["Ultralytics YOLOv8", "OpenCV", "EasyOCR"] },
+      { label: "Data", items: ["NumPy", "SciPy", "Matplotlib", "Roboflow"] },
+      { label: "Frontend", items: ["Vite", "React", "TypeScript", "Chart.js"] },
+    ],
+
+    honestly:
+      "The trained ball weights and the labelled dataset are not in the repo, so it will not run straight from a clone. No automated tests either. The pipeline is validated by watching the annotated output, which catches real errors but is not a substitute for a test suite.",
+  },
   // ──────────────────────────────────────────────────────────────
   {
     slug: "plantai",
     title: "PlantAI",
+    accent: { dark: "#74d68a", light: "#12703a" },
     tagline: "Photograph a sick houseplant, get a species ID, a diagnosis, and what to do about it",
     summary:
       "A React Native app that chains two vision models, one to identify the plant and one to diagnose it, then returns a treatment plan.",
@@ -444,6 +565,41 @@ export const projects: Project[] = [
         text: "A dependency-injection seam lets the mobile app, an offline dataset builder, a dashboard and a small HTTP server all sit on the same core.",
       },
     ],
+
+    diagram: {
+      caption:
+        "Two chains. The diagnosis chain is fast enough to sit in front of a user; the nursery chain takes 30 to 60 seconds, which is why it is not wired into the app yet.",
+      rows: [
+        { nodes: [{ label: "Photo", note: "expo-file-system blob" }] },
+        { edge: "identify", nodes: [{ label: "PlantNet", note: "404 = not a plant" }] },
+        {
+          edge: "species as context",
+          nodes: [{ label: "Claude / GPT", note: "diagnosis + treatment" }],
+        },
+        {
+          edge: "separately, to act on it",
+          nodes: [{ label: "Google Places", note: "nurseries nearby" }],
+        },
+        {
+          edge: "classify each site",
+          nodes: [{ label: "Platform fingerprint", note: "shopify / woo / wix, cached" }],
+        },
+        {
+          edge: "scrape",
+          nodes: [
+            { label: "Firecrawl" },
+            { label: "Tavily", note: "only if Firecrawl fails", dim: true },
+          ],
+        },
+        {
+          edge: "extract, then check",
+          nodes: [
+            { label: "GPT to JSON" },
+            { label: "Critic pass", note: "catches invented prices" },
+          ],
+        },
+      ],
+    },
 
     techNotes: [
       {
@@ -508,11 +664,11 @@ export const projects: Project[] = [
     honestly:
       "The app currently ships a static nurseries.json, so the distances and photos you see in it are placeholder data. The live pipeline works standalone but takes 30 to 60 seconds, which is too slow to sit in front of a user without a rethink. Wiring it in properly is the next piece of work.",
   },
-
   // ──────────────────────────────────────────────────────────────
   {
     slug: "automations",
     title: "Workflow Automations",
+    accent: { dark: "#ff92ab", light: "#ab2547" },
     tagline: "Two bots that have been quietly running on n8n Cloud",
     summary:
       "A bilingual Telegram grocery-list bot backed by Postgres, and a flight price monitor that watches a Google Sheet wishlist and alerts when fares move.",
@@ -548,6 +704,33 @@ export const projects: Project[] = [
         text: "A parallel branch pulls the previous results, renames fields to avoid collisions, merges the two sets, then routes through conditionals to either fire an alert or quietly upsert the row.",
       },
     ],
+
+    diagram: {
+      caption:
+        "The flight monitor, which is the one with real shape. The branch that reads the previous run is what turns a scheduled search into an alert, instead of the same fare every morning.",
+      rows: [
+        { nodes: [{ label: "Schedule trigger" }] },
+        { edge: "read wishlist", nodes: [{ label: "Google Sheet", note: "routes and dates" }] },
+        {
+          edge: "one row becomes seven",
+          nodes: [{ label: "Amadeus search", note: "plus or minus three days" }],
+        },
+        {
+          edge: "compare",
+          nodes: [
+            { label: "This run" },
+            { label: "Previous run", note: "read from the sheet", dim: true },
+          ],
+        },
+        {
+          edge: "route on the difference",
+          nodes: [
+            { label: "Alert", note: "price moved" },
+            { label: "Upsert quietly", note: "nothing changed" },
+          ],
+        },
+      ],
+    },
 
     techNotes: [
       {

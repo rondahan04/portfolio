@@ -4,7 +4,7 @@ import { ProjectMedia } from "@/components/project-media";
 import { GitHubMark } from "@/components/github-mark";
 
 export function ProjectCard({ project, index }: { project: Project; index: number }) {
-  const { slug, title, tagline, summary, tags, metrics, cover, status, year, links } =
+  const { slug, title, tagline, summary, tags, metrics, cover, status, year, links, accent } =
     project;
 
   /*
@@ -14,7 +14,16 @@ export function ProjectCard({ project, index }: { project: Project; index: numbe
    * links sit above it on a higher stacking layer.
    */
   return (
-    <article className="group relative rounded-2xl border border-border bg-surface/60 transition-colors duration-300 hover:border-border-strong hover:bg-surface">
+    <article
+      data-accent
+      style={
+        {
+          "--accent-dark": accent.dark,
+          "--accent-light": accent.light,
+        } as React.CSSProperties
+      }
+      className="group relative rounded-2xl border border-border bg-surface/60 transition-colors duration-300 hover:border-border-strong hover:bg-surface"
+    >
       <div className="grid gap-0 md:grid-cols-[1.15fr_1fr]">
           {/* ── Text ── */}
           <div className="flex flex-col justify-between p-7 sm:p-9">
@@ -23,7 +32,9 @@ export function ProjectCard({ project, index }: { project: Project; index: numbe
                 <span className="font-mono text-xs tabular-nums text-accent">
                   {String(index + 1).padStart(2, "0")}
                 </span>
-                <span className="h-px w-6 bg-border-strong" aria-hidden="true" />
+                {/* The rule carries the project's colour, so the index reads
+                    as an identity rather than five identical blue numbers. */}
+                <span className="h-px w-6 bg-accent/70" aria-hidden="true" />
                 <span className="font-mono text-xs text-muted">{year}</span>
                 {status ? (
                   <span className="rounded-full border border-accent/35 bg-accent-soft px-2 py-0.5 font-mono text-[0.65rem] uppercase tracking-wider text-accent">
