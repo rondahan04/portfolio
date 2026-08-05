@@ -117,7 +117,7 @@ export default function Home() {
             Get in touch
           </h2>
           <p className="mt-5 max-w-xl text-[1.05rem] leading-[1.7] text-muted-strong">
-            I&apos;m looking for full-stack engineering roles. If something here is
+            I&apos;m looking for SDE roles. If something here is
             relevant to what you&apos;re building, I&apos;d like to hear about it.
           </p>
 

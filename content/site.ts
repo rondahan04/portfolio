@@ -1,6 +1,6 @@
 export const site = {
   name: "Ron Dahan",
-  role: "Full-Stack Engineer",
+  role: "SDE",
   location: "Israel",
   email: "ron.dahan04@gmail.com",
   /**

@@ -182,7 +182,7 @@ export function ScrollHero() {
                 className="h-1.5 w-1.5 rounded-full bg-accent"
                 aria-hidden="true"
               />
-              Open to full-stack roles
+              Open to SDE roles
             </p>
 
             <h1 className="text-[clamp(2.75rem,11vw,8.5rem)] font-semibold leading-[0.92] tracking-[-0.04em]">

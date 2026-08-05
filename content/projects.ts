@@ -241,7 +241,7 @@ export const projects: Project[] = [
       { label: "AI repo", href: `${GH}/icy_neural_network` },
     ],
 
-    playHref: "/projects/icy-tower/play",
+    playHref: "/games/icy-tower/index.html",
 
     cover: {
       kind: "video",
@@ -269,7 +269,7 @@ export const projects: Project[] = [
     ],
 
     honestly:
-      "The whole game lives in a single 4,400-line game.js file. Splitting it into modules is the top item on its own roadmap and I have not done it. The first version also shipped with the original game's sprites and sounds; the playable build here has all of them replaced with artwork and audio I generated, which is what made it publishable at all.",
+      "The whole game lives in a single 4,400-line game.js file. Splitting it into modules is the top item on its own roadmap and I have not done it.",
   },
   // ──────────────────────────────────────────────────────────────
   {

@@ -1,29 +1,5 @@
-// Only one instance may be live at a time. Embedded, a remount can start a
-// second copy before the first has been torn down - React's development double
-// invoke does exactly that - and two loops sharing one canvas would run the
-// physics twice and handle every key press twice.
-if (typeof window.__updraftStop === 'function') window.__updraftStop();
-
-// Falling back to a detached canvas covers the other half of that race: a load
-// still in flight when the host unmounts would otherwise throw on null here.
-// The host stops the orphan as soon as it arrives; until then it draws nowhere.
-const canvas = document.getElementById('gameCanvas') || document.createElement('canvas');
+const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
-
-// ── Host integration ───────────────────────────────────────────────────────
-// Besides index.html this file also runs inside the portfolio, on a route where
-// the page scrolls and the canvas can be unmounted. Two things follow: anything
-// bound outside the canvas goes through bindTo() so it can be undone, and the
-// game sizes itself to #game-wrapper rather than to the viewport.
-const _teardown = [];
-let _running = true;
-
-function bindTo(target, type, fn, opts) {
-    target.addEventListener(type, fn, opts);
-    _teardown.push(() => target.removeEventListener(type, fn, opts));
-}
-
-const stage = document.getElementById('game-wrapper') || document.body;
 
 // Logical game resolution — all physics and drawing use these coordinates
 const LW = 400;
@@ -36,10 +12,8 @@ let _scaleY = 1;
 function fitCanvas() {
     const dpr = Math.min(window.devicePixelRatio || 1, 3);
     const ratio = LW / LH;
-    // Measured from the stage, not the window: embedded, the game occupies a
-    // box on a scrolling page and the viewport says nothing useful about it.
-    const vw = stage.clientWidth || window.innerWidth;
-    const vh = stage.clientHeight || window.innerHeight;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
     let cssW = vh * ratio;
     let cssH = vh;
     if (cssW > vw) {
@@ -57,16 +31,7 @@ function fitCanvas() {
     _scaleX = canvas.width / LW;
     _scaleY = canvas.height / LH;
 }
-
-// A window resize is not the only way the stage changes size once it is a box
-// in a layout, so observe the box itself and keep the window handler for the
-// device-pixel-ratio changes a ResizeObserver does not report.
-if (typeof ResizeObserver !== 'undefined') {
-    const ro = new ResizeObserver(fitCanvas);
-    ro.observe(stage);
-    _teardown.push(() => ro.disconnect());
-}
-bindTo(window, 'resize', fitCanvas);
+window.addEventListener('resize', fitCanvas);
 fitCanvas();
 
 const TARGET_FPS = 60;
@@ -197,17 +162,7 @@ const menuItems = ['START', 'START WITH CAMERA', 'LOAD GHOST', 'SHOP'];
 const menuBtns = [];
 let menuTickerX = 400; // scrolling ticker starting x
 
-// Displayed title. Kept in one place because it is the only string that names
-// the game, and the build embedded on rondahan.com must not carry the name of
-// the game this one is modelled on.
-const GAME_TITLE = 'UPDRAFT';
-
-// Asset paths resolve against the document, not this file. Standalone that is
-// the same directory and the default empty base is correct; served from a route
-// like /projects/icy-tower/play it is not, so the host sets this first.
-const ASSET_BASE = window.__updraftAssetBase || '';
-const ASSET_PHOTOS = `${ASSET_BASE}assets/photos/`;
-const ASSET_SOUNDS = `${ASSET_BASE}assets/sounds/`;
+const ASSET_PHOTOS = 'assets/photos/';
 
 // Character sprite images
 const imgHarold = new Image();
@@ -365,7 +320,7 @@ const AUDIO_GROUPS = [
 
 function loadSounds(dir, names, keyFn) {
     names.forEach((name) => {
-        fetch(`${ASSET_SOUNDS}${dir}/${name}.ogg`)
+        fetch(`assets/sounds/${dir}/${name}.ogg`)
             .then((r) => r.arrayBuffer())
             .then((buf) => audioCtx.decodeAudioData(buf))
             .then((decoded) => {
@@ -415,7 +370,7 @@ function playEdgeSound() {
 function startMenuMusic() {
     if (menuMusicPlaying) return;
     if (!menuMusic) {
-        menuMusic = new Audio(`${ASSET_SOUNDS}menu/icy_tower_main_menu.mp3`);
+        menuMusic = new Audio('assets/sounds/menu/icy_tower_main_menu.mp3');
         menuMusic.loop = true;
         menuMusic.volume = 0.1;
     }
@@ -501,16 +456,14 @@ function saveData() {
 loadData();
 
 // Shop catalogue
-// Storage keys stay as they are so existing saves keep resolving; only the
-// displayed names changed, because the old ones were the original game's cast.
 const SHOP_CHARS = [
-    { key: 'jane', name: 'MARA', sub: 'THE SPRINTER', price: 500 },
-    { key: 'frank', name: 'GUS', sub: 'THE FOREMAN', price: 500 },
-    { key: 'wendy', name: 'NIX', sub: 'THE PUNK', price: 500 }
+    { key: 'jane', name: 'JANE', sub: 'THE CHEERLEADER', price: 500 },
+    { key: 'frank', name: 'FRANK', sub: 'THE SUIT', price: 500 },
+    { key: 'wendy', name: 'WENDY', sub: 'THE ROCKER', price: 500 }
 ];
 const SHOP_PACKS = [
     { key: 'icePack', name: 'ICE PACK', sub: 'COIN DOUBLER', price: 250 },
-    { key: 'sfxPack', name: 'SFX PACK', sub: 'ANNOUNCER VOICE', price: 1000 },
+    { key: 'sfxPack', name: 'SFX PACK', sub: 'ORIGINAL SOUNDS', price: 1000 },
     { key: 'bgPack', name: 'BG PACK', sub: 'ALT BRICKS', price: 1500 },
     { key: 'platformPack', name: 'PLATFORM PACK', sub: 'ALT PLATFORMS', price: 750 }
 ];
@@ -775,12 +728,7 @@ for (let i = 0; i < 10; i++) {
 }
 
 const keys = [];
-// Keys the game consumes. Embedded, the page behind the canvas scrolls, so
-// space and the arrows have to be swallowed here or every jump also scrolls
-// the article out from under the player.
-const GAME_KEYS = new Set([13, 32, 37, 38, 39, 40]);
-bindTo(window, 'keydown', (e) => {
-    if (GAME_KEYS.has(e.keyCode)) e.preventDefault();
+window.addEventListener('keydown', (e) => {
     ensureAudioCtx();
     if (gamePhase === 'menu') {
         if (e.keyCode === 38 || e.keyCode === 40) {
@@ -872,7 +820,7 @@ bindTo(window, 'keydown', (e) => {
     keys[e.keyCode] = true;
     if (e.keyCode === 32) _doJump();
 });
-bindTo(window, 'keyup', (e) => {
+window.addEventListener('keyup', (e) => {
     keys[e.keyCode] = false;
 });
 
@@ -3437,7 +3385,7 @@ const LOADOUT_OPTIONS = [
     {
         key: 'sfxPack',
         label: 'SFX PACK',
-        sub: 'ANNOUNCER VOICE',
+        sub: 'ORIGINAL SOUNDS',
         packKey: 'sfxPack',
         getActive: () => activeSfxPack,
         toggle: () => {
@@ -3959,7 +3907,7 @@ function drawMainMenu() {
     ctx.fillStyle = vig;
     ctx.fillRect(0, 0, W, H);
 
-    // ── Title logo (top-right) ────────────────────────────────
+    // ── ICY TOWER logo (top-right) ────────────────────────────
     if (imgLogoIcy.complete && imgLogoIcy.naturalWidth > 0) {
         const logoMaxW = 210;
         const logoMaxH = 155;
@@ -3975,13 +3923,14 @@ function drawMainMenu() {
         ctx.lineJoin = 'round';
         ctx.lineWidth = 6;
         ctx.strokeStyle = '#000';
-        ctx.strokeText(GAME_TITLE, W - 14, 80);
+        ctx.strokeText('ICY TOWER', W - 14, 80);
         const tg = ctx.createLinearGradient(W - 200, 50, W - 14, 90);
-        tg.addColorStop(0, '#b39aff');
-        tg.addColorStop(0.5, '#d8ccff');
-        tg.addColorStop(1, '#a8d8ff');
+        tg.addColorStop(0, '#ff3366');
+        tg.addColorStop(0.33, '#ffee00');
+        tg.addColorStop(0.66, '#44ee44');
+        tg.addColorStop(1, '#4488ff');
         ctx.fillStyle = tg;
-        ctx.fillText(GAME_TITLE, W - 14, 80);
+        ctx.fillText('ICY TOWER', W - 14, 80);
         ctx.restore();
     }
 
@@ -4145,7 +4094,8 @@ function drawMainMenu() {
     }
 
     // ── Scrolling ticker ──────────────────────────────────────
-    const tickerText = `  ★  CLIMB ${GAME_TITLE} - THE FLOOR FALLS AWAY BEHIND YOU  ★  AVOID ENEMIES  ★  BUILD COMBOS FOR HIGH SCORES  ★  `;
+    const tickerText =
+        '  ★  HELP HAROLD THE HOMEBOY TO CLIMB ICY TOWER  ★  AVOID ENEMIES  ★  BUILD COMBOS FOR HIGH SCORES  ★  ';
     const tickerH = 26;
     const tickerY = H - tickerH / 2 + 4; // vertically centred inside the bar
 
@@ -4188,11 +4138,11 @@ function drawMainMenu() {
 
 // Names/subtitles shown on select screen
 const CHAR_META = {
-    harold: { name: 'ROOK', sub: 'THE ROOKIE' },
-    disco: { name: 'SOL', sub: 'THE SHOWOFF' },
-    jane: { name: 'MARA', sub: 'THE SPRINTER' },
-    frank: { name: 'GUS', sub: 'THE FOREMAN' },
-    wendy: { name: 'NIX', sub: 'THE PUNK' }
+    harold: { name: 'HAROLD', sub: 'THE HOMEBOY' },
+    disco: { name: 'DISCO DAVE', sub: 'THE GROOVE MASTER' },
+    jane: { name: 'JANE', sub: 'THE CHEERLEADER' },
+    frank: { name: 'FRANK', sub: 'THE SUIT' },
+    wendy: { name: 'WENDY', sub: 'THE ROCKER' }
 };
 
 function drawCharCard(x, y, w, h, char) {
@@ -4409,40 +4359,19 @@ function gameLoop(timestamp) {
     }
 
     ctx.restore();
-    if (_running) requestAnimationFrame(gameLoop);
+    requestAnimationFrame(gameLoop);
 }
 
 initSprites();
 requestAnimationFrame(gameLoop);
 
-// Start menu music on the first interaction. Pointer and touch are bound to the
-// stage rather than the document: embedded, this file shares a page with the
-// rest of the site, and clicking a nav link is not consent to start music.
+// Start menu music on the very first user interaction anywhere on the page
 function _onFirstInteraction() {
     startMenuMusic();
-    stage.removeEventListener('click', _onFirstInteraction);
-    stage.removeEventListener('touchstart', _onFirstInteraction);
-    window.removeEventListener('keydown', _onFirstInteraction);
+    document.removeEventListener('click', _onFirstInteraction);
+    document.removeEventListener('keydown', _onFirstInteraction);
+    document.removeEventListener('touchstart', _onFirstInteraction);
 }
-bindTo(stage, 'click', _onFirstInteraction);
-bindTo(stage, 'touchstart', _onFirstInteraction);
-bindTo(window, 'keydown', _onFirstInteraction);
-
-// ── Teardown ───────────────────────────────────────────────────────────────
-// Called by the portfolio when it unmounts the game. Without it a second mount
-// would leave the first loop running and every key press would be handled twice.
-window.__updraftStop = function stopGame() {
-    _running = false;
-    _teardown.splice(0).forEach((off) => off());
-    if (menuMusic) {
-        menuMusic.pause();
-        menuMusic = null;
-        menuMusicPlaying = false;
-    }
-    if (_mpCamera && typeof _mpCamera.stop === 'function') _mpCamera.stop();
-    if (audioCtx) {
-        audioCtx.close();
-        audioCtx = null;
-    }
-    delete window.__updraftStop;
-};
+document.addEventListener('click', _onFirstInteraction);
+document.addEventListener('keydown', _onFirstInteraction);
+document.addEventListener('touchstart', _onFirstInteraction);
