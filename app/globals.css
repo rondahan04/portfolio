@@ -338,6 +338,110 @@ body {
   }
 }
 
+/* ── Icy Tower embed ────────────────────────────────────────────
+   Only the rules the game's own stylesheet contributes that it cannot live
+   without. Its layout rules are deliberately left out: the standalone page
+   sets body{overflow:hidden} and centres the canvas in the viewport, which
+   would wreck a page that scrolls. Sizing is handled by #game-wrapper's
+   utility classes instead, and game.js measures that element.
+
+   The two faces are self-hosted rather than pulled from Google Fonts, because
+   the game names them in canvas font strings and a blocked CDN would silently
+   drop it to a fallback. Both are SIL Open Font License. */
+@font-face {
+  font-family: 'Bangers';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/games/icy-tower/fonts/bangers-latin.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Press Start 2P';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/games/icy-tower/fonts/press-start-2p-latin.woff2') format('woff2');
+}
+
+#canvas-frame {
+  position: relative;
+  line-height: 0;
+}
+
+#gameCanvas {
+  display: block;
+  /* The game writes explicit pixel dimensions every fit, so it must not also
+     be stretched by anything inherited from the page. */
+  max-width: none;
+}
+
+/* Virtual gamepad. The container is pass-through; only the two controls take
+   pointer events, so a tap on bare canvas still reaches the game. */
+#mobile-controls {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+#dpad {
+  position: absolute;
+  bottom: 22px;
+  left: 18px;
+  display: flex;
+  width: 130px;
+  height: 56px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.15);
+  pointer-events: all;
+  touch-action: none;
+  transition: background 0.08s;
+}
+
+#dpad.active-left,
+#dpad.active-right {
+  background: rgba(100, 200, 255, 0.28);
+}
+
+.dpad-arrow {
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 18px;
+  line-height: 1;
+  pointer-events: none;
+}
+
+#jump-btn {
+  position: absolute;
+  right: 18px;
+  bottom: 16px;
+  display: flex;
+  width: 68px;
+  height: 68px;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid rgba(255, 210, 0, 0.45);
+  border-radius: 50%;
+  background: rgba(255, 210, 0, 0.2);
+  color: rgba(255, 255, 255, 0.55);
+  font-family: 'Press Start 2P', monospace;
+  font-size: 9px;
+  pointer-events: all;
+  touch-action: none;
+  transition: background 0.08s;
+}
+
+#jump-btn.active {
+  background: rgba(255, 210, 0, 0.45);
+}
+
 /* ── Scroll reveal ──────────────────────────────────────────────
    Applied by IntersectionObserver; falls back to fully visible if JS
    never runs, because the base state is set only after hydration. */

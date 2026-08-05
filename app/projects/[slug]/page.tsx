@@ -91,6 +91,18 @@ export default async function ProjectPage({ params }: Props) {
 
           {project.links && project.links.length > 0 ? (
             <div className="mt-8 flex flex-wrap gap-3">
+              {/* Playable build first and filled in: it is the one link that
+                  shows the work rather than describing it. */}
+              {project.playHref ? (
+                <Link
+                  href={project.playHref}
+                  className="inline-flex items-center gap-2 rounded-lg border border-accent/50 bg-accent-soft px-4 py-2 text-sm font-medium text-accent transition-colors hover:border-accent"
+                >
+                  <span aria-hidden="true">▶</span>
+                  Play it
+                </Link>
+              ) : null}
+
               {project.links.map((link) => (
                 <a
                   key={link.href}

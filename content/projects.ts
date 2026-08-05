@@ -91,6 +91,11 @@ export type Project = {
   cover?: Media;
   media?: Media[];
   links?: Link[];
+  /**
+   * Internal route to a playable build. Separate from `links`, which are
+   * external repo links rendered with a GitHub mark and a new-tab target.
+   */
+  playHref?: string;
   /** Said plainly. A portfolio that admits limits reads as more credible. */
   honestly: string;
 };
@@ -99,41 +104,41 @@ export const projects: Project[] = [
   // ──────────────────────────────────────────────────────────────
   {
     slug: "icy-tower",
-    title: "Icy Tower - Game & Neuroevolution AI",
+    title: "Icy Tower - Game & AI",
     accent: { dark: "#b39aff", light: "#6132c9" },
-    tagline: "A physics platformer written from scratch, then a network evolved to play it",
+    tagline: "A game written from scratch, then a network evolved to play it",
     summary:
       "A browser platformer built with no game engine, plus a neural network taught to climb it by a genetic algorithm, reaching floor 179 after 2,000 generations.",
     year: "2025 - 2026",
     tags: ["Vanilla JS", "Canvas", "MediaPipe", "Genetic Algorithms"],
 
-    what: "A browser remake of Icy Tower built without a game engine, and a neural network taught to play it. The game has hand-written physics, a webcam hand-tracking control mode, ghost replays of previous runs and a coin economy with unlockable characters. The AI side is a 403-weight network evolved by a genetic algorithm, which reached floor 179 after 2,000 generations.",
+    what: "A browser remake of Icy Tower built without a game engine, and a neural network taught to play it. The game has hand-written physics, a webcam hand-tracking control mode, ghost replays of previous runs and a coin economy with unlockable characters. The AI side is a neural network evolved by a genetic algorithm, which reached floor 179 after 2,000 generations.",
 
     architecture: [
       {
         group: "Game",
-        title: "Fixed-timestep loop",
-        text: "An accumulator with a 250ms delta cap. Fixed timestep so physics does not change with frame rate, and the cap so a backgrounded tab does not try to simulate ten seconds in one frame.",
+        title: "The clock runs at a fixed rate",
+        text: "The game always takes the same size step, whatever the frame rate, so a fast machine and a slow one play the same. If the tab goes to the background the step is capped, otherwise coming back would replay ten seconds at once.",
       },
       {
         group: "Game",
-        title: "Hand-rolled physics",
-        text: "AABB collision, gravity and friction written directly, with jump height coupled to horizontal speed. That coupling is the mechanic the original game rests on.",
+        title: "Movement written by hand",
+        text: "Gravity, friction, and how the player lands on a platform are all written directly. The rule that matters: the faster you are running, the higher you jump. Everything else in the game is built on that one line.",
       },
       {
         group: "Game",
-        title: "Object pooling",
-        text: "Platforms scrolling off the bottom are recycled to the top, so an endless tower runs in constant memory.",
+        title: "Platforms get reused",
+        text: "A platform that scrolls off the bottom is moved back to the top instead of being thrown away, so the tower can go on forever without the memory growing.",
       },
       {
         group: "Game",
-        title: "Three input modes",
-        text: "Keyboard, touch, or webcam. Hand position runs through an exponential moving average with a neutral deadzone; jumping fires on either an upward flick or a thumb-to-index pinch, each behind its own latch so one motion cannot trigger twice.",
+        title: "Three ways to play",
+        text: "Keyboard, touch, or webcam. In webcam mode your hand steers, and a quick flick up or a pinch makes you jump. The hand position is smoothed first, or every tremor would read as a move.",
       },
       {
         group: "AI",
-        title: "A headless copy of the game",
-        text: "Training cannot run in a browser, so the physics is mirrored in Python and runs with no rendering.",
+        title: "The game again, with nothing to look at",
+        text: "Training needs to play thousands of games a minute, which no browser will do. So the game was rebuilt in Python and run headless: no window, no drawing, just the numbers.",
       },
       {
         group: "AI",
@@ -151,16 +156,16 @@ export const projects: Project[] = [
       caption:
         "The two repos are one system. The Python port exists so training can run without a browser, and best_weights.json is the only thing that crosses between them.",
       rows: [
-        { nodes: [{ label: "game.js", note: "canvas, hand-written physics" }] },
+        { nodes: [{ label: "game.js", note: "the brain of the game" }] },
         {
           edge: "ported to",
-          nodes: [{ label: "icy_tower.py", note: "same physics, headless" }],
+          nodes: [{ label: "icy_tower.py", note: "same brain, but headless" }],
         },
         {
           edge: "2,000 generations",
           nodes: [
             { label: "genetic_algorithm.py", note: "200 pop, 10% elites" },
-            { label: "neural_net.py", note: "14-16-8-3" },
+            { label: "neural_net.py", note: "the player's decision-maker" },
           ],
         },
         { edge: "writes", nodes: [{ label: "best_weights.json", note: "the bridge" }] },
@@ -178,7 +183,11 @@ export const projects: Project[] = [
       },
       {
         title: "Neuroevolution rather than reinforcement learning",
-        text: "No gradients and no RL library. The genetic algorithm is written by hand, which made every design choice something I had to justify rather than configure.",
+        text: "No gradients and no RL library. The genetic algorithm is written by hand, which made every design choice something I had to configure.",
+      },
+      {
+        title: "Taught one skill at a time",
+        text: "Training all of it at once went nowhere, so it was split into stages. Roughly the first 500 generations only rewarded jumping. The next 500 added moving left and right, which is what makes a jump go anywhere. Only then did the score start counting floors climbed. Each stage starts from the winners of the last one, so nothing is relearned from scratch.",
       },
       {
         title: "Fitness shaped to give early signal",
@@ -232,6 +241,8 @@ export const projects: Project[] = [
       { label: "AI repo", href: `${GH}/icy_neural_network` },
     ],
 
+    playHref: "/projects/icy-tower/play",
+
     cover: {
       kind: "video",
       src: "/video/icytower-training.mp4",
@@ -248,12 +259,6 @@ export const projects: Project[] = [
         caption:
           "One run, both halves of the project: fitness and best-floor per generation on the left, the evolved agent playing the browser game on the right. Floor 8 at generation 500, floor 130 by 2,000.",
       },
-      {
-        src: "/projects/icytower-characters.webp",
-        alt: "Character selection screen with locked and unlockable characters",
-        caption:
-          "Character select. Coins earned in-run unlock characters and cosmetic packs, persisted to localStorage.",
-      },
     ],
 
     stack: [
@@ -264,7 +269,7 @@ export const projects: Project[] = [
     ],
 
     honestly:
-      "The whole game lives in a single game.js file. Splitting it into modules is the top item on its own roadmap and I have not done it. The sprites and sounds come from the original Icy Tower, so this stays a personal learning project rather than anything I would publish as my own artwork.",
+      "The whole game lives in a single 4,400-line game.js file. Splitting it into modules is the top item on its own roadmap and I have not done it. The first version also shipped with the original game's sprites and sounds; the playable build here has all of them replaced with artwork and audio I generated, which is what made it publishable at all.",
   },
   // ──────────────────────────────────────────────────────────────
   {
