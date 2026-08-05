@@ -510,7 +510,37 @@ export const projects: Project[] = [
 
     links: [{ label: "Repo", href: `${GH}/TableTennisAnalyzer` }],
 
-    // Media pending. Annotated stills and the walkthrough clip go here.
+    cover: {
+      src: "/projects/tt-annotated-97.webp",
+      alt: "Annotated match footage: pose skeletons on both players, and a speed-coloured ball trail across the table",
+    },
+
+    media: [
+      {
+        src: "/projects/tt-annotated-97.webp",
+        alt: "Annotated output with pose skeletons, per-player confidence and a ball trail",
+        caption:
+          "The annotated pass. Both players tracked with YOLOv8-pose, boxed with a confidence score, and the ball trail coloured by inferred speed. The umpire is detected too, which is why players are assigned by leftmost and rightmost rather than by any-person.",
+      },
+      {
+        src: "/projects/tt-annotated-100.webp",
+        alt: "A later frame of the annotated output during a rally",
+        caption:
+          "Three seconds later. The trail redraws every frame from the custom ball detector, which is the part no off-the-shelf model could do.",
+      },
+      {
+        src: "/projects/tt-heatmap.webp",
+        alt: "Position heatmap showing where each player stood over the whole match",
+        caption:
+          "Every tracked position for the match, aggregated. Two clear hot zones: each player has a home spot they keep returning to.",
+      },
+      {
+        src: "/projects/tt-recap.webp",
+        alt: "The match recap web app showing a games-over-time chart",
+        caption:
+          "The React recap page reading the exported CSV. The games-over-time line comes from the scoreboard OCR; the per-rally chart below it is reconstructed from published set scores, not read off the video.",
+      },
+    ],
 
     stack: [
       { label: "Vision", items: ["Ultralytics YOLOv8", "OpenCV", "EasyOCR"] },
@@ -519,7 +549,7 @@ export const projects: Project[] = [
     ],
 
     honestly:
-      "The trained ball weights and the labelled dataset are not in the repo, so it will not run straight from a clone. No automated tests either. The pipeline is validated by watching the annotated output, which catches real errors but is not a substitute for a test suite.",
+      "I no longer have the trained ball detector. It was not committed and the local copy is gone, so the pipeline cannot be re-run end to end without training a new one from the labelled dataset. Everything shown here is output it produced while it existed. No automated tests either: the pipeline was validated by watching the annotated video, which catches real errors but is not a substitute for a test suite.",
   },
   // ──────────────────────────────────────────────────────────────
   {
