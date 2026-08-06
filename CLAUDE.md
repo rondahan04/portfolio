@@ -105,11 +105,24 @@ False positive. The 2 alt-less imgs are the light-theme stats variants, which
 are intentionally `alt=""` + `aria-hidden="true"` (decorative theme dupes; the
 dark variant carries real alt). A11y is correct. No action.
 
-## ✅ 6. Standalone game page dead-end — DONE (2026-08-06)
-Added `#back-to-portfolio` link (`← Portfolio`, `target="_top"`) to
-`public/games/icy-tower/index.html` + styles in `style.css`. Fixed top-left in
-the black margin, covers no game UI. `target="_top"` so it also breaks out of
-the embedded iframe on the project page.
+## ⬜ 6. Standalone game page dead-end — REOPENED (2026-08-06, session 7)
+Was fixed with a `#back-to-portfolio` link (`← Portfolio`, `target="_top"`) in
+`public/games/icy-tower/index.html` + `style.css`. **User asked for it removed;
+reverted in `2c66d7b`.** It covered the ICY TOWER logo, and inside the embed it
+duplicated the Close button that was already there.
+
+So `/games/icy-tower/` is a dead end again — no in-page way back. The embed on
+`/projects/icy-tower` is fine (its own Close button). If this is worth fixing
+again, put the control on the **host page**, not in the game's markup —
+`public/games/` is a vendored copy of the `rondahan04/icy_tower` repo and every
+edit there widens the drift (see below).
+
+## ⚠️ 11. `public/games/icy-tower/` has diverged from its upstream repo
+The deployed game carries embed-specific changes never pushed to
+`github.com/rondahan04/icy_tower`: audio muted by default and `preventDefault()`
+on the scroll keys (session 6, 19 diff lines). Documented in that repo's README
+under Known gaps. Decide whether to upstream them behind a flag or accept the
+fork as permanent — right now `git pull`ing the game would silently undo both.
 
 ## ✅ 7. Smoke tests — DONE (2026-08-06)
 `tests/content.test.mts` (Node built-in runner, zero deps): asserts each project
