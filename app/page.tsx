@@ -59,16 +59,21 @@ export default function Home() {
                   ))}
                 </div>
 
-                {/* CV: a real download once site.cvHref points at a file,
-                    a clearly-marked placeholder until then. */}
+                {/* CV: opens the PDF in a new tab once site.cvHref points at a
+                    file, a clearly-marked placeholder until then. Opening beats
+                    forcing a download — reading it in the browser is one click,
+                    and saving it from there is still one more. */}
                 <div className="mt-8">
                   {site.cvHref ? (
                     <a
                       href={site.cvHref}
+                      target="_blank"
+                      rel="noreferrer noopener"
                       className="inline-flex items-center gap-2 rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium text-foreground transition-colors hover:border-border-strong hover:bg-surface-2"
                     >
-                      Download CV
-                      <span aria-hidden="true">↓</span>
+                      CV
+                      <span aria-hidden="true">↗</span>
+                      <span className="sr-only"> (opens in a new tab)</span>
                     </a>
                   ) : (
                     <p className="inline-flex items-center gap-2.5 rounded-lg border border-dashed border-border px-4 py-2 text-sm text-muted">
