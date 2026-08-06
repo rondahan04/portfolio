@@ -1,1 +1,132 @@
 @AGENTS.md
+@docs/progress.md
+
+# Portfolio Site — Design & Working Notes
+
+## Working rules
+
+- **Commit every change; push once per day.** Make a commit per logical change
+  as work lands (small, focused commits). Do NOT push mid-session — batch all
+  pushes into one daily push.
+- **Maintain docs each session** (all three are gitignored, local-only):
+  - `docs/progress.md` — chronological session notes (newest at top). Loaded
+    at session start via the `@docs/progress.md` import above.
+  - `docs/log.md` — fine-grained running activity log.
+  - `docs/design-decisions.md` — important choices + rationale.
+
+
+Personal portfolio built with Next.js (App Router). Showcases projects with
+per-project accents, flow diagrams, and media. One playable build (Icy Tower)
+is embedded directly so visitors can try the work, not just read about it.
+
+## Stack
+
+- **Framework:** Next.js (App Router). See `AGENTS.md` — this Next.js has
+  breaking changes; read `node_modules/next/dist/docs/` before writing code.
+- **Language:** TypeScript
+- **Styling:** Tailwind + `app/globals.css`
+- **Content:** data-driven from `content/projects.ts` and `content/site.ts`
+- **Deploy:** Vercel
+
+## Layout
+
+| Path | Role |
+|------|------|
+| `app/page.tsx` | Home / project index |
+| `app/projects/[slug]/page.tsx` | Per-project page (renders `playHref`, links, media, diagram) |
+| `content/projects.ts` | Source of truth for all projects (slug, title, tagline, accent, steps, media, diagram) |
+| `content/site.ts` | Site-level copy/config |
+| `components/` | `project-card`, `project-media`, `flow-diagram`, `scroll-hero`, header/footer, etc. |
+| `public/games/icy-tower/` | Playable build: `index.html`, `game.js`, `style.css`, `assets/` |
+
+## Projects
+
+| Slug | Title |
+|------|-------|
+| `icy-tower` | Icy Tower — Game & AI |
+| `scrapegoat` | ScrapeGoat |
+| `table-tennis-analyzer` | Table Tennis Analyzer |
+| `plantai` | PlantAI |
+| `automations` | Workflow Automations |
+
+## Design principles
+
+- Five projects read as five identities inside one system — per-project
+  `accent` (dark/light, both ≥4.5:1 contrast) on tagline + card index rule
+  only; rest of page keeps the site accent.
+- Playable build link is first and filled in — it shows the work rather than
+  describing it.
+- Media: transparent logos skip the Next image optimizer (webp already
+  hand-optimized) to keep alpha; videos autoplay muted via IntersectionObserver.
+
+---
+
+# TODO
+
+## ✅ 1. Icy Tower — per-client high-score charts — DONE (2026-08-06)
+No code change needed. `localStorage` (`icyTowerScores`) is already
+per-browser/per-client; canvas re-reads via `getLeaderboard()` every frame, so
+a new score saved on game over shows next frame. Both requirements already met.
+Left as-is per user (localStorage caveat: scores wiped on cache clear).
+
+## ✅ 2. Icy Tower — resize embedded game to fit its block — DONE (2026-08-06)
+New `components/game-embed.tsx` (click-to-load iframe, `ResizeObserver` scale
+`min(1, w/400)`, aspect kept). Wired into `app/projects/[slug]/page.tsx`
+(`playHref` anchor → `<GameEmbed>`, own block above links). Game code untouched.
+Verified: desktop 400×600 exact, 360px→scale 0.795 no overflow, Close unmounts.
+Spec: `docs/superpowers/specs/2026-08-06-icy-tower-embed-design.md`.
+
+---
+
+## ✅ 3. GitHub stats cards — same-origin ISR proxy — DONE (2026-08-06)
+Was: `components/github-stats.tsx` loaded 4 SVGs directly from the self-hosted
+github-readme-stats instance (~2.3s slow paint; free instance can sleep → block
+vanishes).
+Now: new route `app/github/[card]/route.ts` proxies the 4 variants
+({stats,langs}×{dark,light}) from our own origin. Upstream fetch cached 24h
+(`revalidate=86400`) + CDN `s-maxage`/`stale-while-revalidate`. Component points
+at `/github/stats-dark` etc. — no external host in the browser DOM.
+- Result: instant paint after warm (~4-8ms cached vs 2.9s cold), stats
+  auto-refresh daily with no redeploy, upstream down → 502 → block hides
+  (existing graceful logic). Bad card → 404.
+- Verified: route 200 SVG + cache, home cards render, no external ref, tsc/lint/
+  build clean.
+
+## ✅ 4. Add resume / CV — DONE (2026-08-06)
+CV copied to `public/ron-dahan-cv.pdf`; `content/site.ts` `cvHref` set to
+`/ron-dahan-cv.pdf`. The About block's existing control (`app/page.tsx` L65)
+now renders "Download CV ↓" instead of the "TBA" chip. **CV is not final** —
+replace `public/ron-dahan-cv.pdf` in place when the final version is ready
+(no code change needed). Source: `~/Desktop/Ron_Dahan_Software_Engineer_CV.pdf`
+(+ .docx).
+
+## ✅ 5. Images missing `alt` — NOT A BUG (2026-08-06)
+False positive. The 2 alt-less imgs are the light-theme stats variants, which
+are intentionally `alt=""` + `aria-hidden="true"` (decorative theme dupes; the
+dark variant carries real alt). A11y is correct. No action.
+
+## ✅ 6. Standalone game page dead-end — DONE (2026-08-06)
+Added `#back-to-portfolio` link (`← Portfolio`, `target="_top"`) to
+`public/games/icy-tower/index.html` + styles in `style.css`. Fixed top-left in
+the black margin, covers no game UI. `target="_top"` so it also breaks out of
+the embedded iframe on the project page.
+
+## ✅ 7. Smoke tests — DONE (2026-08-06)
+`tests/content.test.mts` (Node built-in runner, zero deps): asserts each project
+has slug/title/tagline/accent, and that every referenced public asset
+(playHref, cover, media src/poster, `site.cvHref`) exists on disk — the gap the
+Next build doesn't catch. Run: `npm test`. Node 26 strips TS types; tsconfig
+gains `allowImportingTsExtensions` so `tsc` accepts the runtime-required `.ts`
+import extensions.
+
+## ✅ 8. SEO basics — DONE (2026-08-06)
+Added `app/robots.ts` (allow all + host + sitemap) and `app/sitemap.ts` (home +
+5 project pages, canonical `site.url`). Served at `/robots.txt` + `/sitemap.xml`.
+
+## 9. Pixel-exact embed scale (LOW)
+Desktop embed scales to 0.995 (1px border each side eats 2px). Bump wrapper
+width +2px (or account for border in `ResizeObserver` math) for exact 1.0.
+
+## 10. Deep-linkable About/Contact (LOW)
+Nav is same-page anchors (`#about`, `#contact`) only. If you ever want to share
+those sections by direct URL, consider real routes.
