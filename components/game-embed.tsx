@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 
 const GAME_W = 400;
 const GAME_H = 600;
+/** Wrapper border width, in px. Must match the `border` utility below. */
+const BORDER = 1;
 
 /**
  * Bounded, click-to-load embed for a playable build (Icy Tower).
@@ -63,9 +65,13 @@ function GameFrame({ src, onClose }: { src: string; onClose: () => void }) {
     <div className="w-full">
       <div
         ref={wrapperRef}
+        // Tailwind's preflight makes this border-box, so the wrapper's own
+        // width and aspect-ratio include the border while `contentRect` (what
+        // the iframe actually gets) excludes it. Add the border back to both,
+        // or the content box lands 2px short and the game scales to 0.995.
         style={{
-          width: "min(400px, 100%)",
-          aspectRatio: `${GAME_W} / ${GAME_H}`,
+          width: `min(${GAME_W + BORDER * 2}px, 100%)`,
+          aspectRatio: `${GAME_W + BORDER * 2} / ${GAME_H + BORDER * 2}`,
         }}
         className="relative mx-auto overflow-hidden rounded-lg border border-border"
       >
