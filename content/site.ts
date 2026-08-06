@@ -25,7 +25,7 @@ export const site = {
    * /public. Null renders a "TBA" chip in the About section instead of a
    * dead link.
    */
-  cvHref: null as string | null,
+  cvHref: "/ron-dahan-cv.pdf" as string | null,
   tagline:
     "I build systems that survive contact with the real world - flaky sites, noisy video, unreliable APIs.",
   intro: [
