@@ -151,8 +151,10 @@ const shopBtns = []; // [{x,y,w,h,key}] for click testing
 let shopHovered = null;
 
 // ── Audio mute state ──────────────────────────────────────────
-let soundMuted = false;
-let musicMuted = false;
+// Both start muted: the game is embedded in the portfolio page, and audio that
+// starts on its own is hostile there. The menu's SFX / MUSIC buttons turn it on.
+let soundMuted = true;
+let musicMuted = true;
 const menuMuteBtns = { sfx: null, music: null };
 
 // ── Main menu state ───────────────────────────────────────────
@@ -728,8 +730,17 @@ for (let i = 0; i < 10; i++) {
 }
 
 const keys = [];
+
+// Arrows and space are the game's controls, but they are also the browser's
+// scroll keys. Left alone they scroll the page — and when the game runs in the
+// portfolio's embed iframe, they scroll the host page out from under it while
+// you are mid-jump. The game owns these keys in every phase. There are no text
+// inputs on this page, so nothing else needs them.
+const SCROLL_KEYS = new Set([32, 37, 38, 39, 40]);
+
 window.addEventListener('keydown', (e) => {
     ensureAudioCtx();
+    if (SCROLL_KEYS.has(e.keyCode)) e.preventDefault();
     if (gamePhase === 'menu') {
         if (e.keyCode === 38 || e.keyCode === 40) {
             // Up/Down arrows navigate between menu items
