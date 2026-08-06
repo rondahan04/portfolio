@@ -9,6 +9,13 @@ const nextConfig: NextConfig = {
         destination: "/games/icy-tower/index.html",
         permanent: true,
       },
+      // Shareable aliases for the home page's About and Contact sections.
+      // Deliberately temporary (307): browsers cache a 308 indefinitely, so a
+      // permanent one here would keep redirecting return visitors even if
+      // these ever become real pages. The canonical URL stays "/" — the
+      // sitemap lists the home page, not these.
+      { source: "/about", destination: "/#about", permanent: false },
+      { source: "/contact", destination: "/#contact", permanent: false },
     ];
   },
 };
