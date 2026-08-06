@@ -30,10 +30,12 @@ html {
 }
 
 /* Back-to-portfolio link — unobtrusive top-left, above the canvas frame. */
+/* Top-right, above the ICY TOWER logo. The left corner is Harold's head, which
+   the link covered. */
 #back-to-portfolio {
     position: fixed;
     top: 12px;
-    left: 12px;
+    right: 12px;
     z-index: 20;
     font-family: 'Press Start 2P', monospace;
     font-size: 9px;
