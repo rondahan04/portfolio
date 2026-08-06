@@ -85,13 +85,17 @@ function GameFrame({ src, onClose }: { src: string; onClose: () => void }) {
           className="block border-0"
         />
       </div>
-      <button
-        type="button"
-        onClick={onClose}
-        className="mt-3 inline-flex items-center gap-2 rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium text-foreground transition-colors hover:border-border-strong hover:bg-surface-2"
-      >
-        Close
-      </button>
+      {/* Centred under the frame, which is itself centred, so the two line up
+          instead of the button hanging off the left edge of the block. */}
+      <div className="mt-3 flex justify-center">
+        <button
+          type="button"
+          onClick={onClose}
+          className="inline-flex items-center gap-2 rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium text-foreground transition-colors hover:border-border-strong hover:bg-surface-2"
+        >
+          Close
+        </button>
+      </div>
     </div>
   );
 }
