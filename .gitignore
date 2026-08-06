@@ -40,3 +40,11 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 .gstack/
+
+# private working docs (loaded locally via CLAUDE.md, not shipped)
+/docs/progress.md
+/docs/log.md
+/docs/design-decisions.md
+
+# local code-intelligence index (per-machine, user's tooling)
+.codegraph/
