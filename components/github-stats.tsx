@@ -4,7 +4,7 @@ import { Fragment, useCallback, useState } from "react";
 import { site } from "@/content/site";
 
 /**
- * GitHub stat cards, rendered by a self-hosted github-readme-stats instance.
+ * GitHub stat cards, served through the same-origin `/github/[card]` route.
  *
  * Three things worth knowing about how this is wired:
  *
@@ -14,28 +14,16 @@ import { site } from "@/content/site";
  * 2. The SVG has its colours baked in at request time, so it cannot follow the
  *    theme toggle. Both variants are in the DOM and CSS shows one, matching how
  *    the toggle icons work.
- * 3. It is a third-party origin that can go down. If either image fails the
- *    whole block removes itself, because a portfolio showing two broken-image
- *    icons is worse than one showing nothing.
+ * 3. The upstream self-hosted github-readme-stats instance is slow (~2s) and
+ *    can sleep, so the route proxies it: cached for 24h and served from our own
+ *    origin for an instant paint. If a card still fails to load the whole block
+ *    removes itself — a portfolio showing broken-image icons is worse than one
+ *    showing nothing.
  */
 
-const HOST = "https://github-readme-stats-five-rho-53.vercel.app";
-
-const SHARED = "hide_border=true&bg_color=00000000";
-
-const PALETTE = {
-  dark: { title: "7c9aff", text: "b6bbc7" },
-  light: { title: "3355e0", text: "3b4050" },
-} as const;
-
-function statsUrl(theme: "dark" | "light") {
-  const { title, text } = PALETTE[theme];
-  return `${HOST}/api?username=${site.githubHandle}&count_private=true&include_all_commits=true&show_icons=true&${SHARED}&title_color=${title}&text_color=${text}&icon_color=${title}`;
-}
-
-function langsUrl(theme: "dark" | "light") {
-  const { title, text } = PALETTE[theme];
-  return `${HOST}/api/top-langs/?username=${site.githubHandle}&layout=compact&${SHARED}&title_color=${title}&text_color=${text}`;
+// Local proxy route (see app/github/[card]/route.ts). card = {stats,langs}-{dark,light}.
+function cardUrl(kind: "stats" | "langs", theme: "dark" | "light") {
+  return `/github/${kind}-${theme}`;
 }
 
 export function GitHubStats() {
@@ -67,16 +55,16 @@ export function GitHubStats() {
       alt: `GitHub statistics for ${site.githubHandle}`,
       width: 450,
       height: 195,
-      dark: statsUrl("dark"),
-      light: statsUrl("light"),
+      dark: cardUrl("stats", "dark"),
+      light: cardUrl("stats", "light"),
     },
     {
       key: "langs",
       alt: `Most-used languages across ${site.githubHandle}'s repositories`,
       width: 300,
       height: 165,
-      dark: langsUrl("dark"),
-      light: langsUrl("light"),
+      dark: cardUrl("langs", "dark"),
+      light: cardUrl("langs", "light"),
     },
   ];
 
