@@ -123,10 +123,20 @@ import extensions.
 Added `app/robots.ts` (allow all + host + sitemap) and `app/sitemap.ts` (home +
 5 project pages, canonical `site.url`). Served at `/robots.txt` + `/sitemap.xml`.
 
-## 9. Pixel-exact embed scale (LOW)
-Desktop embed scales to 0.995 (1px border each side eats 2px). Bump wrapper
-width +2px (or account for border in `ResizeObserver` math) for exact 1.0.
+## ✅ 9. Pixel-exact embed scale — DONE (2026-08-06)
+Wrapper is border-box, so `width: min(400px,100%)` + `aspect-ratio 400/600`
+included the 1px border → 398px content box → `ResizeObserver` scaled to 0.995.
+`components/game-embed.tsx` now adds `BORDER` back to both width and aspect
+ratio (`402px`, `402/602`), so the content box is exactly 400×600.
+Verified in browser: desktop `matrix(1,0,0,1,0,0)`, content box 400×600;
+360px viewport → scale 0.795, content 318×477, no horizontal overflow.
 
-## 10. Deep-linkable About/Contact (LOW)
-Nav is same-page anchors (`#about`, `#contact`) only. If you ever want to share
-those sections by direct URL, consider real routes.
+## ✅ 10. Deep-linkable About/Contact — DONE (2026-08-06)
+`next.config.ts` redirects `/about` → `/#about` and `/contact` → `/#contact`.
+Chose redirects over real pages: no content duplication, home stays the single
+source of truth. **`permanent: false` (307) on purpose** — a 308 is cached by
+browsers indefinitely and would keep firing if these ever become real pages.
+Canonical URL stays `/`; sitemap unchanged.
+Verified: `/about` lands with the section at exactly 64px (matches
+`scroll-mt-16` under the sticky header); `/contact` clamps to max scroll because
+it is the last section and shorter than the viewport, and is fully visible.
