@@ -153,3 +153,65 @@ Canonical URL stays `/`; sitemap unchanged.
 Verified: `/about` lands with the section at exactly 64px (matches
 `scroll-mt-16` under the sticky header); `/contact` clamps to max scroll because
 it is the last section and shorter than the viewport, and is fully visible.
+
+---
+
+# CEO review findings (2026-08-06, session 7) — OPEN
+
+`/plan-ceo-review` on the live site. Paused at the approach decision (D1) —
+resume there. Full write-up in `docs/progress.md`.
+
+**Thesis:** the site's technical health is good (870ms load, 64ms TTFB, zero
+console errors, reduced-motion respected, OG images + sitemap live). The defect
+is conversion, not quality: the pitch lands after the screening window closes.
+
+**Measured live at rondahan.com:**
+
+| | Home | One project page |
+|---|---|---|
+| Height | 11,679px | 5,090px |
+| Text | 5,074 chars | 4,353 chars |
+| Density | 2.30 px/char | 1.17 px/char |
+
+`#work` — the first clickable project — starts at **6,897px of 11,679 (59%)**.
+That space is a pinned 6-slide scroll sequence delivering ~400 characters:
+7.7 desktop viewports, 4.9 mobile swipes. None of its 4 project slides is a
+link, and `#work` then presents the same 5 projects again as real cards. The
+projects are introduced twice; the non-clickable version gets 2.4x the space.
+
+Recruiter screening is 7-15s, extending to 60-90s only once interested; the
+first ~7s go to name, title, and one sentence answering "what do you do?".
+First screen currently reads "Open to SDE roles / Ron Dahan / Keep scrolling."
+The tagline that answers the question sits on slide 6 at ~6,800px.
+
+## ⬜ 12. DECIDE: which approach (blocks 13-15)
+- **A — Compress the hero.** Cut the pinned sequence to ~1,200px, move tagline
+  + CTAs into screen one. CC ~20 min. Completeness 6/10 (duplicate-projects
+  structure survives).
+- **B — Invert the page (recommended).** Screen one = name + one-sentence pitch
+  + 3 CTAs (See the work / Play Icy Tower / CV); work grid starts below the
+  fold. Teasers fold into the cards they duplicate. `scroll-hero` shrinks or
+  retires. CC ~45 min. Completeness 9/10.
+- **C — Lead with the playable proof.** B + the Icy Tower embed on the home
+  page so a visitor plays inside the 15s window. CC ~1.5 hr. Completeness
+  10/10. Risk: bets the first impression on one project.
+
+Nothing needs building for any of these — `content/projects.ts` already carries
+tagline/summary/metrics/cover/accent, `project-card.tsx` already renders cards.
+It is a re-composition. Only `components/scroll-hero.tsx` changes role.
+
+## ⬜ 13. Icy Tower has no image on the home page
+The flagship — the only project a stranger can run in one click — is the only
+one without media in the work grid. ScrapeGoat has a logo, TT has annotated
+footage, PlantAI has a photo, Automations has the n8n graph. There is an
+`icytower-training.mp4` on the page already; wire a cover in.
+
+## ⬜ 14. No live-demo link on the home page
+The work grid links to repos only. "Play it" lives one navigation deeper on
+`/projects/icy-tower`. The playable build is the rarest asset here and costs a
+click to reach.
+
+## ⬜ 15. "Skip to content" does not skip anything
+It targets `#main`, which starts at 57px and wraps the entire page including
+the 6,897px hero. For a keyboard or screen-reader user it is a no-op. Point it
+at `#work`.
