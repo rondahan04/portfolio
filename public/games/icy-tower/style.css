@@ -29,6 +29,28 @@ html {
     height: 100%;
 }
 
+/* Back-to-portfolio link — unobtrusive top-left, above the canvas frame. */
+#back-to-portfolio {
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    z-index: 20;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    color: rgba(255, 255, 255, 0.7);
+    text-decoration: none;
+    background: rgba(0, 0, 0, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    padding: 6px 10px;
+    border-radius: 6px;
+    transition: color 0.12s, border-color 0.12s;
+}
+
+#back-to-portfolio:hover {
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.5);
+}
+
 /* Canvas frame — glowing border */
 #canvas-frame {
     position: relative;

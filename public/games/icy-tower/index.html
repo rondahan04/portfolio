@@ -17,6 +17,10 @@
         <link rel="stylesheet" href="style.css" />
     </head>
     <body>
+        <!-- Standalone page is full-viewport; give a way back to the portfolio.
+             target=_top so it also breaks out when the game is embedded in an
+             iframe on the project page. -->
+        <a id="back-to-portfolio" href="/projects/icy-tower" target="_top">← Portfolio</a>
         <div id="game-wrapper">
             <div id="canvas-frame">
                 <canvas id="gameCanvas" width="400" height="600"></canvas>
