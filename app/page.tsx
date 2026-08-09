@@ -1,7 +1,7 @@
 import { projects } from "@/content/projects";
 import { site, skills } from "@/content/site";
 import { ProjectCard } from "@/components/project-card";
-import { ScrollHero } from "@/components/scroll-hero";
+import { Hero } from "@/components/hero";
 import { Reveal } from "@/components/reveal";
 import { GitHubStats } from "@/components/github-stats";
 import { WhatsAppButton } from "@/components/whatsapp-button";
@@ -9,14 +9,13 @@ import { WhatsAppButton } from "@/components/whatsapp-button";
 export default function Home() {
   return (
     <>
-      <ScrollHero />
+      <Hero />
 
       {/* ── Work ───────────────────────────────────────────── */}
-      <section
-        id="work"
-        className="relative scroll-mt-16 overflow-hidden border-t border-border"
-      >
-        <div className="glow-top" aria-hidden="true" />
+      {/* No glow-top here: the hero above now carries the page's single
+          top-of-page glow, and a second one 700px later reads as a smudge
+          rather than as light. */}
+      <section id="work" className="relative scroll-mt-16">
         <div className="relative mx-auto max-w-5xl px-5 py-20 sm:px-8 sm:py-28">
           <Reveal>
             <div className="mb-12 flex items-baseline justify-between gap-4 border-b border-border pb-5">

@@ -94,7 +94,9 @@ export default async function ProjectPage({ params }: Props) {
               the work rather than describing it. Click-to-load embeds the game
               bounded inside this block instead of taking the whole window. */}
           {project.playHref ? (
-            <div className="mt-8">
+            /* Anchored so the home page's "Play Icy Tower" CTA lands on the
+               embed rather than at the top of the page. */
+            <div id="play" className="mt-8 scroll-mt-16">
               <GameEmbed src={project.playHref} />
             </div>
           ) : null}

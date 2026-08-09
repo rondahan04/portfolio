@@ -4,7 +4,7 @@ import { ProjectMedia } from "@/components/project-media";
 import { GitHubMark } from "@/components/github-mark";
 
 export function ProjectCard({ project, index }: { project: Project; index: number }) {
-  const { slug, title, tagline, summary, tags, metrics, cover, status, year, links, accent } =
+  const { slug, title, tagline, summary, tags, metrics, cover, status, year, links, playHref, accent } =
     project;
 
   /*
@@ -98,6 +98,20 @@ export function ProjectCard({ project, index }: { project: Project; index: numbe
                     →
                   </span>
                 </p>
+
+                {/* A build you can run is worth more than a repo you can
+                    read, so it sits ahead of the repo links and points at the
+                    embed rather than at the top of the project page. Above the
+                    card overlay for the same reason the repo links are. */}
+                {playHref ? (
+                  <Link
+                    href={`/projects/${slug}#play`}
+                    className="relative z-10 -my-3 inline-flex min-h-11 items-center gap-1.5 py-3 text-sm font-medium text-accent transition-opacity hover:opacity-80"
+                  >
+                    <span aria-hidden="true">▶</span>
+                    Play it
+                  </Link>
+                ) : null}
 
                 {links?.map((link) => (
                   <a

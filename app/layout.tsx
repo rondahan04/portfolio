@@ -93,8 +93,13 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }}
         />
         <div className="page-backdrop" aria-hidden="true" />
+        {/* Not #main: that wraps the whole page, so skipping to it moves
+            nothing. #work is the first thing a keyboard or screen-reader user
+            is actually trying to reach. Project pages have no #work, so the
+            browser falls back to the document top - also correct there, since
+            those pages open on their own content. */}
         <a
-          href="#main"
+          href="#work"
           className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-accent focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-background"
         >
           Skip to content
