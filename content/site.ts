@@ -15,6 +15,13 @@ export const site = {
   github: "https://github.com/rondahan04",
   githubHandle: "rondahan04",
   /**
+   * Recruiters cross-reference site, LinkedIn and CV, and treat a missing or
+   * mismatched one as a filter. The CV already carries this URL, so leaving it
+   * off the site only made the two disagree.
+   */
+  linkedin: "https://www.linkedin.com/in/rondahan04",
+  linkedinHandle: "rondahan04",
+  /**
    * Canonical origin. Must match what the host actually serves: Vercel
    * redirects the apex to www, so www is canonical and metadataBase has to
    * agree or every absolute metadata URL points at a 308.
@@ -26,8 +33,48 @@ export const site = {
    * dead link.
    */
   cvHref: "/ron-dahan-cv.pdf" as string | null,
+  /**
+   * What the opening chip claims, and what the contact section repeats. Kept
+   * here so the two cannot drift apart, and so it stays in step with the CV,
+   * which asks for a student software engineering position. A recruiter
+   * sourcing for internships has to be able to qualify this in one line
+   * without opening the PDF.
+   */
+  availability: "Open to SDE internships & student roles",
   tagline:
     "I build systems that survive contact with the real world - flaky sites, noisy video, unreliable APIs.",
+  /**
+   * The facts a recruiter screens on and the site had nowhere to say: what
+   * this is, and when it ends. Dates match the CV exactly - a mismatch
+   * between the two is worse than either one alone.
+   */
+  education: {
+    degree: "B.Sc. Computer Science",
+    school: "Reichman University",
+    period: "10/2024 - expected 08/2027",
+    detail: "Data Structures (86), Operating Systems (93), Algorithms, OOP",
+  },
+  /**
+   * Newest first. Two entries, both real: one current and technical, one that
+   * predates the degree and carries responsibility rather than code.
+   */
+  experience: [
+    {
+      role: "Software Developer",
+      org: "Code4Good",
+      orgNote: "volunteer program",
+      period: "03/2026 - present",
+      detail:
+        "Computer vision pipeline using SIFT feature matching and CLIPSeg for automated image segmentation and shoreline detection, across a large-scale environmental research database. Wrapped the models in a GUI so research staff could run them without ML expertise.",
+    },
+    {
+      role: "Team Commander & Operations Lead",
+      org: "IDF, Artillery Corps",
+      period: "11/2018 - 11/2021",
+      detail:
+        "Directed a team of 12 in high-pressure operational environments, owning daily operations and logistics. Built a Google Sheets tracking system for performance metrics and qualifications across 12+ soldiers.",
+    },
+  ],
   intro: [
     "I'm a software engineer who likes the messy half of the problem: the retailer that blocks your scraper, the video with a scoreboard you have to read with OCR, the API that times out before your job finishes.",
     "Most of what's here started as a question I couldn't answer by reading. Can a genetic algorithm learn to play a platformer? Can you get a usable price comparison out of four websites that don't want to give you one? Each one turned into something that runs.",

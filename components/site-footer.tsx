@@ -24,6 +24,14 @@ export function SiteFooter() {
           >
             github/{site.githubHandle}
           </a>
+          <a
+            href={site.linkedin}
+            target="_blank"
+            rel="noreferrer noopener"
+            className="-my-3 flex min-h-11 items-center py-3 font-mono text-xs text-muted transition-colors hover:text-foreground"
+          >
+            linkedin/{site.linkedinHandle}
+          </a>
         </div>
       </div>
     </footer>

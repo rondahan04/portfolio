@@ -58,6 +58,62 @@ export default function Home() {
                   ))}
                 </div>
 
+                {/* Education and experience. The site had neither, so a
+                    recruiter could not answer "what experience, how much, and
+                    is this person available" without opening the CV — and the
+                    CV said "student seeking a student role" while the page
+                    read as a working engineer. Dates here mirror the PDF
+                    exactly; if one changes, change both. */}
+                <div className="mt-12 grid gap-10 border-t border-border pt-10 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
+                  <div>
+                    <h3 className="font-mono text-xs uppercase tracking-[0.18em] text-muted">
+                      Education
+                    </h3>
+                    <p className="mt-5 text-sm font-medium text-foreground">
+                      {site.education.degree}
+                    </p>
+                    <p className="mt-1 text-sm text-muted-strong">
+                      {site.education.school}
+                    </p>
+                    <p className="mt-1.5 font-mono text-xs tabular-nums text-muted">
+                      {site.education.period}
+                    </p>
+                    <p className="mt-3 max-w-prose text-sm leading-relaxed text-muted">
+                      {site.education.detail}
+                    </p>
+                  </div>
+
+                  <div>
+                    <h3 className="font-mono text-xs uppercase tracking-[0.18em] text-muted">
+                      Experience
+                    </h3>
+                    <ol className="mt-5 space-y-7">
+                      {site.experience.map((job) => (
+                        <li key={`${job.org}-${job.period}`}>
+                          <p className="text-sm font-medium text-foreground">
+                            {job.role}
+                          </p>
+                          <p className="mt-1 text-sm text-muted-strong">
+                            {job.org}
+                            {"orgNote" in job && job.orgNote ? (
+                              <span className="text-muted">
+                                {" "}
+                                ({job.orgNote})
+                              </span>
+                            ) : null}
+                          </p>
+                          <p className="mt-1.5 font-mono text-xs tabular-nums text-muted">
+                            {job.period}
+                          </p>
+                          <p className="mt-3 max-w-prose text-sm leading-relaxed text-muted">
+                            {job.detail}
+                          </p>
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+                </div>
+
                 {/* CV: opens the PDF in a new tab once site.cvHref points at a
                     file, a clearly-marked placeholder until then. Opening beats
                     forcing a download — reading it in the browser is one click,
@@ -120,9 +176,13 @@ export default function Home() {
           <h2 className="text-3xl font-semibold tracking-[-0.03em] sm:text-6xl">
             Get in touch
           </h2>
+          {/* Matches the hero chip, which reads from the same field. The CV
+              asks for a student software engineering position, so this says
+              the same thing rather than the broader "SDE roles" it used to. */}
           <p className="mt-5 max-w-xl text-[1.05rem] leading-[1.7] text-muted-strong">
-            I&apos;m looking for SDE roles. If something here is
-            relevant to what you&apos;re building, I&apos;d like to hear about it.
+            I&apos;m looking for SDE internships and student roles. If something
+            here is relevant to what you&apos;re building, I&apos;d like to hear
+            about it.
           </p>
 
           <div className="mt-9 flex flex-wrap gap-3">
@@ -135,6 +195,18 @@ export default function Home() {
             {/* No visible number and no tel: link. Both would put it in the
                 served HTML, which is the thing being avoided. */}
             <WhatsAppButton className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border bg-surface px-5 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-border-strong hover:bg-surface-2 disabled:opacity-60" />
+            {/* LinkedIn sits beside GitHub, not below it: it is where the
+                people sourcing these roles actually work, and the CV has
+                listed it all along while the site did not. */}
+            <a
+              href={site.linkedin}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="inline-flex min-h-11 items-center rounded-lg border border-border px-5 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-border-strong hover:bg-surface"
+            >
+              LinkedIn
+              <span className="sr-only"> (opens in a new tab)</span>
+            </a>
             <a
               href={site.github}
               target="_blank"

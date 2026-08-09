@@ -35,7 +35,7 @@ export function Hero() {
             className="h-1.5 w-1.5 rounded-full bg-accent"
             aria-hidden="true"
           />
-          Open to SDE roles
+          {site.availability}
         </p>
 
         <h1 className="mt-6 text-[clamp(2.75rem,10vw,7rem)] font-semibold leading-[0.94] tracking-[-0.04em]">
@@ -48,8 +48,13 @@ export function Hero() {
           {site.tagline}
         </p>
 
+        {/* The qualifying facts, on the first screen. A recruiter screening for
+            a student role should not have to open the CV to find out this one
+            qualifies, and one screening for a full-time hire should not find
+            out at the CV that it doesn't. */}
         <p className="mt-4 font-mono text-xs uppercase tracking-[0.18em] text-muted">
-          {site.role} · {site.location} · {projects.length} projects
+          CS @ {site.education.school} · Graduating{" "}
+          {site.education.period.split("expected ")[1]} · {site.location}
         </p>
 
         <div className="mt-9 flex flex-wrap items-center gap-3">
