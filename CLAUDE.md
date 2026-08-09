@@ -156,10 +156,10 @@ it is the last section and shorter than the viewport, and is fully visible.
 
 ---
 
-# CEO review findings (2026-08-06, session 7) — OPEN
+# CEO review findings (2026-08-06, session 7) — CLOSED 2026-08-09
 
-`/plan-ceo-review` on the live site. Paused at the approach decision (D1) —
-resume there. Full write-up in `docs/progress.md`.
+`/plan-ceo-review` on the live site. Approach **B** chosen and shipped in
+session 8 (`6042db0`). Full write-up in `docs/progress.md`.
 
 **Thesis:** the site's technical health is good (870ms load, 64ms TTFB, zero
 console errors, reduced-motion respected, OG images + sitemap live). The defect
@@ -184,34 +184,43 @@ first ~7s go to name, title, and one sentence answering "what do you do?".
 First screen currently reads "Open to SDE roles / Ron Dahan / Keep scrolling."
 The tagline that answers the question sits on slide 6 at ~6,800px.
 
-## ⬜ 12. DECIDE: which approach (blocks 13-15)
-- **A — Compress the hero.** Cut the pinned sequence to ~1,200px, move tagline
-  + CTAs into screen one. CC ~20 min. Completeness 6/10 (duplicate-projects
-  structure survives).
-- **B — Invert the page (recommended).** Screen one = name + one-sentence pitch
-  + 3 CTAs (See the work / Play Icy Tower / CV); work grid starts below the
-  fold. Teasers fold into the cards they duplicate. `scroll-hero` shrinks or
-  retires. CC ~45 min. Completeness 9/10.
-- **C — Lead with the playable proof.** B + the Icy Tower embed on the home
-  page so a visitor plays inside the 15s window. CC ~1.5 hr. Completeness
-  10/10. Risk: bets the first impression on one project.
+## ✅ 12. Page inverted (approach B) — DONE (2026-08-09)
+`components/scroll-hero.tsx` (256 lines) and its 188 lines of CSS deleted.
+New `components/hero.tsx`: static, server-rendered, no client JS — chip, name,
+`site.tagline`, a `SDE · Israel · 5 projects` line, and three CTAs
+(See the work / Play Icy Tower / CV). Work grid follows immediately.
 
-Nothing needs building for any of these — `content/projects.ts` already carries
-tagline/summary/metrics/cover/accent, `project-card.tsx` already renders cards.
-It is a re-composition. Only `components/scroll-hero.tsx` changes role.
+Measured at 1280×800, local production build:
 
-## ⬜ 13. Icy Tower has no image on the home page
-The flagship — the only project a stranger can run in one click — is the only
-one without media in the work grid. ScrapeGoat has a logo, TT has annotated
-footage, PlantAI has a photo, Automations has the n8n graph. There is an
-`icytower-training.mp4` on the page already; wire a cover in.
+| | Before | After |
+|---|---|---|
+| Page height | 11,679px | 5,395px |
+| `#work` starts | 6,897px (59%) | 614px (11%) |
+| Density | 2.30 px/char | 1.21 px/char |
 
-## ⬜ 14. No live-demo link on the home page
-The work grid links to repos only. "Play it" lives one navigation deeper on
-`/projects/icy-tower`. The playable build is the rarest asset here and costs a
-click to reach.
+Mobile 390×844: `#work` at 548px, hero + CTAs + "Selected work" all inside the
+first screen, no horizontal overflow. Hero padding is deliberately tighter than
+the sections below (`py-16 sm:py-24`) so the work heading peeks above the fold —
+the page shows it continues instead of saying "Keep scrolling."
+The work section also dropped its `glow-top`; the hero now owns the only one.
 
-## ⬜ 15. "Skip to content" does not skip anything
-It targets `#main`, which starts at 57px and wraps the entire page including
-the 6,897px hero. For a keyboard or screen-reader user it is a no-op. Point it
-at `#work`.
+## ✅ 13. Icy Tower home-page image — NOT A BUG (2026-08-09)
+False positive from the review. `content/projects.ts` L246 already sets a
+`cover` (`icytower-training.mp4` + `-poster.webp`) and `ProjectMedia` renders it
+as an autoplaying `<video>`. Verified in-browser: the card's first media element
+is a `<video>` with both src and poster set. The review agent counted `<img>`
+only. No action.
+
+## ✅ 14. Live-demo link on the home page — DONE (2026-08-09)
+Two entry points, both landing on the embed rather than the top of the project
+page: a "Play Icy Tower" CTA in the hero, and a "Play it" link on the card
+itself (`project-card.tsx`, rendered for any project with a `playHref`, placed
+ahead of the repo links). Both point at `/projects/icy-tower#play`; the embed
+block on the project page gained `id="play"` + `scroll-mt-16`.
+Verified: client-side nav from the hero CTA lands with the embed at exactly
+64px under the 57px sticky header.
+
+## ✅ 15. "Skip to content" — DONE (2026-08-09)
+`app/layout.tsx` skip link now targets `#work`, not `#main`. Project pages have
+no `#work`, so the browser falls back to the document top — also correct there,
+since those pages open on their own content.
