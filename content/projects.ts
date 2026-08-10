@@ -727,13 +727,13 @@ export const projects: Project[] = [
     slug: "automations",
     title: "Workflow Automations",
     accent: { dark: "#ff92ab", light: "#ab2547" },
-    tagline: "Two bots that have been quietly running on n8n Cloud",
+    tagline: "Two bots built to learn workflow automation, running on my own n8n Cloud account",
     summary:
-      "A bilingual Telegram grocery-list bot backed by Postgres, and a flight price monitor that watches a Google Sheet wishlist and alerts when fares move.",
+      "A bilingual Telegram grocery-list bot backed by Postgres, and a flight price monitor that watches a Google Sheet wishlist and alerts when fares move. Both were built to learn the tooling and run for my own use - no other users.",
     year: "2025",
     tags: ["n8n", "Telegram", "Supabase", "Amadeus API"],
 
-    what: "Two workflow bots that have been running unattended on n8n Cloud. One is a Telegram bot for a shared grocery list that takes commands in English and Hebrew and keeps state in Postgres. The other watches a Google Sheet of flight routes and alerts when Amadeus fares move.",
+    what: "Two workflow bots built on n8n Cloud as a way to learn the tooling. They run on my own account, for my own use, with no users besides me. One is a Telegram bot for a shared grocery list that takes commands in English and Hebrew and keeps state in Postgres. The other watches a Google Sheet of flight routes and alerts when Amadeus fares move.",
 
     architecture: [
       {
@@ -857,7 +857,7 @@ export const projects: Project[] = [
     ],
 
     honestly:
-      "These are low-code. Most of the logic lives in the n8n graph rather than in code I wrote, and the hand-written JavaScript is under a hundred lines across both. I include them because they are the two things here that have run unattended for months, not as a demonstration of engineering depth.",
+      "These are learning projects, not products. They were built to understand workflow tooling, they run on my own n8n account for my own use, and they have never had a user other than me - so nothing here should be read as production traffic. They are also low-code: most of the logic lives in the n8n graph rather than in code I wrote, and the hand-written JavaScript is under a hundred lines across both. I include them for the shape of the problem, particularly the diff against the previous run that turns a scheduled search into an alert, not as a demonstration of engineering depth.",
   },
 ];
 

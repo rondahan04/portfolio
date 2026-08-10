@@ -318,12 +318,26 @@ but its repo is missing the trained ball detector, so anything shipped must be
 labelled as output from a prior run. This was approach C in D1 and was **not**
 chosen; logged so the option is not lost.
 
-## ⬜ 22. Nothing on the site says anyone uses any of it
-No user counts, no uptime, no "running since". The closest thing is
-Automations' honesty note ("running unattended for months"), buried in project
-05. For a student portfolio the landscape check names "one flagship project
-with real users, even 20" as the strongest single signal, and the site
-currently makes no usage claim anywhere.
+## ✅ 22. Usage claims — CLOSED THE OTHER WAY (2026-08-10)
+The review proposed adding a real-users signal, on the reading that
+Automations' "running unattended for months" implied production usage worth
+surfacing. **Premise was wrong — user confirmed the n8n bots are learning
+projects with no users besides himself.**
+
+So the fix was the inverse: remove the implication rather than amplify it.
+Three strings in `content/projects.ts` implied production traffic and now say
+plainly what these are:
+
+| Field | Was | Now |
+|---|---|---|
+| `tagline` | "Two bots that have been quietly running on n8n Cloud" | "…built to learn workflow automation, running on my own n8n Cloud account" |
+| `what` | "have been running unattended on n8n Cloud" | "built…as a way to learn the tooling…no users besides me" |
+| `honestly` | "the two things here that have run unattended for months" | "learning projects, not products…never had a user other than me" |
+
+**Do not re-open this as "add social proof."** There is no usage to claim on
+any of the five projects, and inventing one would be the single most damaging
+thing that could be put on this site. If a project ever does get real users,
+that is a new TODO with real numbers behind it.
 
 ---
 
