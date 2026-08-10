@@ -30,6 +30,13 @@ export type Media = {
    * optimizer costs nothing and keeps the transparency.
    */
   transparent?: boolean;
+  /**
+   * Tall phone-shaped media. The media block is built for landscape stills, so
+   * it stretches everything to the column width - which turns a 350x760 screen
+   * recording into a 1,524px-tall wall. Set this and the item is centred and
+   * capped by height instead.
+   */
+  portrait?: boolean;
 };
 
 /**
@@ -700,6 +707,24 @@ export const projects: Project[] = [
       src: "/projects/plantai-sick-plant.webp",
       alt: "A monstera with damaged, yellowing leaves, the kind of photo the app diagnoses",
     },
+
+    /* A recorded proof of concept, not a shipped product - PlantAI is the one
+       project here still marked Work in progress, and the caption says so
+       rather than letting a smooth video imply otherwise. Cropped from a
+       screen recording of the simulator; the nursery screens at the end are
+       reading the static nurseries.json described in `honestly`, not the live
+       pipeline. */
+    media: [
+      {
+        kind: "video",
+        src: "/video/plantai-poc.mp4",
+        poster: "/video/plantai-poc-poster.webp",
+        portrait: true,
+        alt: "Screen recording of the PlantAI app: a photo of a damaged monstera is analysed, then a diagnosis screen names the species, lists the symptoms it found, and gives a treatment plan, followed by a list of nearby nurseries",
+        caption:
+          "The proof of concept, end to end and in real time: photo in, roughly eight seconds of analysis, then a species ID, the symptoms it found, and a treatment plan. Two things worth reading honestly - the confidence score on this run is 48%, and the nursery screens at the end are the static nurseries.json, not the live scraping pipeline. This is a recorded POC of work in progress, not a shipped app.",
+      },
+    ],
 
     stack: [
       {

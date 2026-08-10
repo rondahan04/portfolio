@@ -244,12 +244,30 @@ export default async function ProjectPage({ params }: Props) {
             <div className="mt-6 space-y-8">
               {project.media.map((item) => (
                 <figure key={`${item.src}-${item.caption ?? ""}`}>
-                  <div className="overflow-hidden rounded-xl border border-border bg-surface-2">
+                  {/* Portrait media is capped by height and centred. Left on
+                      the default w-full, a phone recording renders as tall as
+                      it is wide is narrow - 702px across and 1,524px down. */}
+                  <div
+                    /* Portrait media is a phone recording cropped to the
+                       device, so the rounded corners of the handset leave a
+                       few pixels of the recorded desktop behind. A radius
+                       matching the handset clips them, and no border - the
+                       device is its own frame. */
+                    className={
+                      item.portrait
+                        ? "mx-auto w-fit overflow-hidden rounded-[2.75rem]"
+                        : "overflow-hidden rounded-xl border border-border bg-surface-2"
+                    }
+                  >
                     <ProjectMedia
                       media={item}
                       controls={item.kind === "video"}
                       sizes="(max-width: 768px) 100vw, 48rem"
-                      className="h-auto w-full object-contain"
+                      className={
+                        item.portrait
+                          ? "mx-auto h-auto max-h-[70vh] w-auto object-contain"
+                          : "h-auto w-full object-contain"
+                      }
                     />
                   </div>
                   {item.caption ? (
