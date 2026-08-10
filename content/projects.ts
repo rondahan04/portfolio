@@ -436,158 +436,6 @@ export const projects: Project[] = [
   },
   // ──────────────────────────────────────────────────────────────
   {
-    slug: "table-tennis-analyzer",
-    title: "Table Tennis Analyzer",
-    accent: { dark: "#5fd4d0", light: "#0a6b67" },
-    tagline: "Turns broadcast match footage into player tracking, score charts, and heatmaps",
-    summary:
-      "Give it a table tennis video and it returns an annotated replay, a score chart read straight off the scoreboard, and a position heatmap, with no manual tagging.",
-    year: "2026",
-    tags: ["Computer Vision", "YOLOv8", "OCR", "React"],
-
-    what: "Feed it a table tennis video and it produces match analytics without anyone tagging events by hand. It tracks both players and the ball, reads the scoreboard directly off the screen, and returns an annotated replay, a score progression chart and a position heatmap. A small React page pulls those outputs together into a match recap.",
-
-    architecture: [
-      {
-        title: "Track the players",
-        text: "YOLOv8-pose gives full skeletons rather than boxes. The table splits the frame, so the leftmost and rightmost centroids identify the two players without needing a tracker with identity memory.",
-      },
-      {
-        title: "Detect the ball with a custom model",
-        text: "Frames are extracted from source video, labelled in Roboflow, and used to train a dedicated YOLO detector. This is the part that decides whether the whole pipeline works.",
-      },
-      {
-        title: "Read the scoreboard",
-        text: "EasyOCR runs on a cropped scoreboard region, sampled every N frames rather than every frame, and reconstructs the score over time.",
-      },
-      {
-        title: "Throw out the frames that lie",
-        text: "A validity check drops replays, crowd shots and graphics before they inject nonsense readings, and a frozen-frame detector ends the pass early instead of grinding through a static end card.",
-      },
-      {
-        title: "Collapse to one series",
-        text: "Readings become a single monotonic number, games won times ten plus points, which makes the chart trivial to plot and makes a bad OCR read obvious as a spike.",
-      },
-      {
-        title: "Render the outputs",
-        text: "Ball trails are coloured blue to yellow to red by inferred speed. A second pass goes back over the segment and cuts a 15 second clip around the fastest shot.",
-      },
-    ],
-
-    diagram: {
-      caption:
-        "Three passes run over the same footage and answer different questions. The validity filter sits between detection and output so replays and crowd shots never reach the score series.",
-      rows: [
-        { nodes: [{ label: "Match video" }] },
-        {
-          edge: "three passes",
-          nodes: [
-            { label: "YOLOv8-pose", note: "both players" },
-            { label: "Custom YOLO", note: "the ball" },
-            { label: "EasyOCR", note: "scoreboard, every N frames" },
-          ],
-        },
-        {
-          edge: "discard non-gameplay",
-          nodes: [{ label: "Validity filter", note: "replays, crowd, graphics" }],
-        },
-        {
-          edge: "collapse to one series",
-          nodes: [{ label: "(games x 10) + points", note: "monotonic, spikes = bad reads" }],
-        },
-        {
-          nodes: [
-            { label: "Annotated video", note: "skeletons, speed-coloured trail" },
-            { label: "Score chart" },
-            { label: "Position heatmap" },
-          ],
-        },
-      ],
-    },
-
-    techNotes: [
-      {
-        title: "The ball needed a custom detector",
-        text: "A table tennis ball is a handful of pixels moving fast enough to motion-blur. No off-the-shelf model finds it reliably, so building a dataset was unavoidable.",
-      },
-      {
-        title: "OCR instead of rally detection",
-        text: "The score is already rendered on screen every frame. Reading it is a far smaller problem than inferring points from play.",
-      },
-      {
-        title: "Sampling every N frames",
-        text: "A score changes a few dozen times in a match. Running OCR on all of them is almost entirely wasted compute.",
-      },
-      {
-        title: "Two passes for the fastest shot",
-        text: "You cannot know the maximum speed until the whole segment has been scanned, so the clip is cut on a second pass.",
-      },
-    ],
-
-    metrics: [
-      { value: "2", label: "models (1 custom-trained)" },
-      { value: "3", label: "outputs per match: video, chart, heatmap" },
-      { value: "0", label: "manual tagging required" },
-    ],
-
-    structure: [
-      {
-        path: "table_tennis_analyzer.py",
-        note: "Main pipeline: pose, ball trail, scoreboard OCR",
-      },
-      { path: "generate_ball_csv.py", note: "Per-frame ball track, despiked and gap-filled" },
-      { path: "ball_track_helpers.py", note: "Shared ball inference, device pick, smoothing" },
-      { path: "generate_heatmap.py", note: "Renders player density over a gameplay frame" },
-      { path: "train_ball_model.py", note: "Trains the custom YOLO ball detector" },
-      { path: "extract_frames.py", note: "Pulls evenly spaced frames for labelling" },
-      { path: "web/", note: "React recap site, charts the score CSV" },
-    ],
-
-    links: [{ label: "Repo", href: `${GH}/TableTennisAnalyzer` }],
-
-    cover: {
-      src: "/projects/tt-annotated-97.webp",
-      alt: "Annotated match footage: pose skeletons on both players, and a speed-coloured ball trail across the table",
-    },
-
-    media: [
-      {
-        src: "/projects/tt-annotated-97.webp",
-        alt: "Annotated output with pose skeletons, per-player confidence and a ball trail",
-        caption:
-          "The annotated pass. Both players tracked with YOLOv8-pose, boxed with a confidence score, and the ball trail coloured by inferred speed. The umpire is detected too, which is why players are assigned by leftmost and rightmost rather than by any-person.",
-      },
-      {
-        src: "/projects/tt-annotated-100.webp",
-        alt: "A later frame of the annotated output during a rally",
-        caption:
-          "Three seconds later. The trail redraws every frame from the custom ball detector, which is the part no off-the-shelf model could do.",
-      },
-      {
-        src: "/projects/tt-heatmap.webp",
-        alt: "Position heatmap showing where each player stood over the whole match",
-        caption:
-          "Every tracked position for the match, aggregated. Two clear hot zones: each player has a home spot they keep returning to.",
-      },
-      {
-        src: "/projects/tt-recap.webp",
-        alt: "The match recap web app showing a games-over-time chart",
-        caption:
-          "The React recap page reading the exported CSV. The games-over-time line comes from the scoreboard OCR; the per-rally chart below it is reconstructed from published set scores, not read off the video.",
-      },
-    ],
-
-    stack: [
-      { label: "Vision", items: ["Ultralytics YOLOv8", "OpenCV", "EasyOCR"] },
-      { label: "Data", items: ["NumPy", "SciPy", "Matplotlib", "Roboflow"] },
-      { label: "Frontend", items: ["Vite", "React", "TypeScript", "Chart.js"] },
-    ],
-
-    honestly:
-      "I no longer have the trained ball detector. It was not committed and the local copy is gone, so the pipeline cannot be re-run end to end without training a new one from the labelled dataset. Everything shown here is output it produced while it existed. No automated tests either: the pipeline was validated by watching the annotated video, which catches real errors but is not a substitute for a test suite.",
-  },
-  // ──────────────────────────────────────────────────────────────
-  {
     slug: "plantai",
     title: "PlantAI",
     accent: { dark: "#74d68a", light: "#12703a" },
@@ -746,6 +594,158 @@ export const projects: Project[] = [
 
     honestly:
       "The app currently ships a static nurseries.json, so the distances and photos you see in it are placeholder data. The live pipeline works standalone but takes 30 to 60 seconds, which is too slow to sit in front of a user without a rethink. Wiring it in properly is the next piece of work.",
+  },
+  // ──────────────────────────────────────────────────────────────
+  {
+    slug: "table-tennis-analyzer",
+    title: "Table Tennis Analyzer",
+    accent: { dark: "#5fd4d0", light: "#0a6b67" },
+    tagline: "Turns broadcast match footage into player tracking, score charts, and heatmaps",
+    summary:
+      "Give it a table tennis video and it returns an annotated replay, a score chart read straight off the scoreboard, and a position heatmap, with no manual tagging.",
+    year: "2026",
+    tags: ["Computer Vision", "YOLOv8", "OCR", "React"],
+
+    what: "Feed it a table tennis video and it produces match analytics without anyone tagging events by hand. It tracks both players and the ball, reads the scoreboard directly off the screen, and returns an annotated replay, a score progression chart and a position heatmap. A small React page pulls those outputs together into a match recap.",
+
+    architecture: [
+      {
+        title: "Track the players",
+        text: "YOLOv8-pose gives full skeletons rather than boxes. The table splits the frame, so the leftmost and rightmost centroids identify the two players without needing a tracker with identity memory.",
+      },
+      {
+        title: "Detect the ball with a custom model",
+        text: "Frames are extracted from source video, labelled in Roboflow, and used to train a dedicated YOLO detector. This is the part that decides whether the whole pipeline works.",
+      },
+      {
+        title: "Read the scoreboard",
+        text: "EasyOCR runs on a cropped scoreboard region, sampled every N frames rather than every frame, and reconstructs the score over time.",
+      },
+      {
+        title: "Throw out the frames that lie",
+        text: "A validity check drops replays, crowd shots and graphics before they inject nonsense readings, and a frozen-frame detector ends the pass early instead of grinding through a static end card.",
+      },
+      {
+        title: "Collapse to one series",
+        text: "Readings become a single monotonic number, games won times ten plus points, which makes the chart trivial to plot and makes a bad OCR read obvious as a spike.",
+      },
+      {
+        title: "Render the outputs",
+        text: "Ball trails are coloured blue to yellow to red by inferred speed. A second pass goes back over the segment and cuts a 15 second clip around the fastest shot.",
+      },
+    ],
+
+    diagram: {
+      caption:
+        "Three passes run over the same footage and answer different questions. The validity filter sits between detection and output so replays and crowd shots never reach the score series.",
+      rows: [
+        { nodes: [{ label: "Match video" }] },
+        {
+          edge: "three passes",
+          nodes: [
+            { label: "YOLOv8-pose", note: "both players" },
+            { label: "Custom YOLO", note: "the ball" },
+            { label: "EasyOCR", note: "scoreboard, every N frames" },
+          ],
+        },
+        {
+          edge: "discard non-gameplay",
+          nodes: [{ label: "Validity filter", note: "replays, crowd, graphics" }],
+        },
+        {
+          edge: "collapse to one series",
+          nodes: [{ label: "(games x 10) + points", note: "monotonic, spikes = bad reads" }],
+        },
+        {
+          nodes: [
+            { label: "Annotated video", note: "skeletons, speed-coloured trail" },
+            { label: "Score chart" },
+            { label: "Position heatmap" },
+          ],
+        },
+      ],
+    },
+
+    techNotes: [
+      {
+        title: "The ball needed a custom detector",
+        text: "A table tennis ball is a handful of pixels moving fast enough to motion-blur. No off-the-shelf model finds it reliably, so building a dataset was unavoidable.",
+      },
+      {
+        title: "OCR instead of rally detection",
+        text: "The score is already rendered on screen every frame. Reading it is a far smaller problem than inferring points from play.",
+      },
+      {
+        title: "Sampling every N frames",
+        text: "A score changes a few dozen times in a match. Running OCR on all of them is almost entirely wasted compute.",
+      },
+      {
+        title: "Two passes for the fastest shot",
+        text: "You cannot know the maximum speed until the whole segment has been scanned, so the clip is cut on a second pass.",
+      },
+    ],
+
+    metrics: [
+      { value: "2", label: "models (1 custom-trained)" },
+      { value: "3", label: "outputs per match: video, chart, heatmap" },
+      { value: "0", label: "manual tagging required" },
+    ],
+
+    structure: [
+      {
+        path: "table_tennis_analyzer.py",
+        note: "Main pipeline: pose, ball trail, scoreboard OCR",
+      },
+      { path: "generate_ball_csv.py", note: "Per-frame ball track, despiked and gap-filled" },
+      { path: "ball_track_helpers.py", note: "Shared ball inference, device pick, smoothing" },
+      { path: "generate_heatmap.py", note: "Renders player density over a gameplay frame" },
+      { path: "train_ball_model.py", note: "Trains the custom YOLO ball detector" },
+      { path: "extract_frames.py", note: "Pulls evenly spaced frames for labelling" },
+      { path: "web/", note: "React recap site, charts the score CSV" },
+    ],
+
+    links: [{ label: "Repo", href: `${GH}/TableTennisAnalyzer` }],
+
+    cover: {
+      src: "/projects/tt-annotated-97.webp",
+      alt: "Annotated match footage: pose skeletons on both players, and a speed-coloured ball trail across the table",
+    },
+
+    media: [
+      {
+        src: "/projects/tt-annotated-97.webp",
+        alt: "Annotated output with pose skeletons, per-player confidence and a ball trail",
+        caption:
+          "The annotated pass. Both players tracked with YOLOv8-pose, boxed with a confidence score, and the ball trail coloured by inferred speed. The umpire is detected too, which is why players are assigned by leftmost and rightmost rather than by any-person.",
+      },
+      {
+        src: "/projects/tt-annotated-100.webp",
+        alt: "A later frame of the annotated output during a rally",
+        caption:
+          "Three seconds later. The trail redraws every frame from the custom ball detector, which is the part no off-the-shelf model could do.",
+      },
+      {
+        src: "/projects/tt-heatmap.webp",
+        alt: "Position heatmap showing where each player stood over the whole match",
+        caption:
+          "Every tracked position for the match, aggregated. Two clear hot zones: each player has a home spot they keep returning to.",
+      },
+      {
+        src: "/projects/tt-recap.webp",
+        alt: "The match recap web app showing a games-over-time chart",
+        caption:
+          "The React recap page reading the exported CSV. The games-over-time line comes from the scoreboard OCR; the per-rally chart below it is reconstructed from published set scores, not read off the video.",
+      },
+    ],
+
+    stack: [
+      { label: "Vision", items: ["Ultralytics YOLOv8", "OpenCV", "EasyOCR"] },
+      { label: "Data", items: ["NumPy", "SciPy", "Matplotlib", "Roboflow"] },
+      { label: "Frontend", items: ["Vite", "React", "TypeScript", "Chart.js"] },
+    ],
+
+    honestly:
+      "I no longer have the trained ball detector. It was not committed and the local copy is gone, so the pipeline cannot be re-run end to end without training a new one from the labelled dataset. Everything shown here is output it produced while it existed. No automated tests either: the pipeline was validated by watching the annotated video, which catches real errors but is not a substitute for a test suite.",
   },
   // ──────────────────────────────────────────────────────────────
   {
