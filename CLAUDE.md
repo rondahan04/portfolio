@@ -220,6 +220,84 @@ block on the project page gained `id="play"` + `scroll-mt-16`.
 Verified: client-side nav from the hero CTA lands with the embed at exactly
 64px under the 57px sticky header.
 
+---
+
+# CEO review #2 (2026-08-09/10, session 8) — findings 16-20
+
+Second `/plan-ceo-review`, run against the inverted page on localhost. Approach
+**B** chosen (credibility + evidence). Technical health still good: 197ms load,
+49ms TTFB, zero console errors, valid heading order, zero alt-less images, all
+7 repo links 200, phone still absent from the SSR HTML.
+
+**Thesis:** the site proved it could build things and said nothing about who
+built them. The site and the CV described two different people.
+
+## ✅ 16. No LinkedIn anywhere — DONE (2026-08-09)
+29 links on the home page: GitHub ×4, email ×2, WhatsApp ×1, LinkedIn ×0 —
+while the CV has listed it all along. Added to `site.ts` (`linkedin`,
+`linkedinHandle`), rendered in the contact row beside GitHub and in the footer.
+Note: `linkedin.com/in/rondahan04` returns **999** to an unauthenticated
+request. That is LinkedIn's anti-bot code, not a dead link, but the slug has
+never been verified against the real profile — worth eyeballing once.
+
+## ✅ 17. No education, experience, or availability — DONE (2026-08-09)
+`grep` for Reichman, Code4Good, IDF, student, graduation across `content/` and
+`app/` returned nothing. Hiring managers screen on "what experience, how much."
+`site.ts` gained `education` + `experience`; About renders them in a two-column
+block. Dates mirror the CV exactly — **if one changes, change both.**
+
+## ✅ 18. Site and CV contradicted each other — DONE (2026-08-09)
+Site read "I'm a software engineer / Open to SDE roles"; CV reads "Computer
+Science student… seeking a student software engineering position", graduating
+08/2027. Recruiters sourcing student roles could not tell the site qualified;
+those sourcing full-time found out at the PDF that it didn't. New
+`site.availability` drives the hero chip and the contact copy from one field;
+the hero meta line now carries school + graduation date.
+
+## ✅ 19. ScrapeGoat showed no evidence it ran — DONE (2026-08-10)
+Deepest technical writing on the site (4,412 chars) and its only image was its
+own logo. Captured two screenshots from a **real** local run: reconstructed the
+missing `web/package.json` in a scratch copy, installed Playwright, drove the
+real UI against the live retailers.
+
+**No results table on purpose.** Stages 3-4 need OpenAI + Firecrawl keys. With
+the LLM verification pass disabled, a run matched a **1TB** drive to a **2TB**
+query at $725.97 — exactly the failure that pass exists to prevent. A
+screenshot of the system with its safety net off would misrepresent it.
+
+Two things found while doing this, both in `rondahan04/shopping_websites_scraper`,
+neither fixed:
+- **`web/` has no `package.json` anywhere**, including the local copy. The web
+  UI cannot be installed or run as published. Same shape as TODO 11's drift.
+- **`web/app/globals.css` declares `@font-face` for Diastema** at
+  `/fonts/Diastema-Regular.woff2`, but `web/public/` has no `fonts/` directory.
+  The font 404s on every load and the app silently falls back to Georgia/serif.
+  The shipped screenshots therefore show the fallback, not the intended design.
+
+## ⬜ 20. PlantAI still shows no evidence it runs
+The remaining half of finding 19. Its only image is `plantai-sick-plant.webp` —
+an *input* to the app, not the app. Needs 2-3 screenshots of the running Expo
+app (diagnosis screen, treatment plan, nursery map). **User is adding these**;
+wire them into `content/projects.ts` `media[]` when they land.
+
+## ⬜ 21. Only 1 of 5 projects is clickable
+Icy Tower is the only live demo. The landscape check is consistent that a
+runnable demo outperforms another paragraph for student and new-grad
+portfolios. Table Tennis's React recap page is the nearest candidate — it reads
+a CSV that already exists, so it is a deploy problem rather than a build one —
+but its repo is missing the trained ball detector, so anything shipped must be
+labelled as output from a prior run. This was approach C in D1 and was **not**
+chosen; logged so the option is not lost.
+
+## ⬜ 22. Nothing on the site says anyone uses any of it
+No user counts, no uptime, no "running since". The closest thing is
+Automations' honesty note ("running unattended for months"), buried in project
+05. For a student portfolio the landscape check names "one flagship project
+with real users, even 20" as the strongest single signal, and the site
+currently makes no usage claim anywhere.
+
+---
+
 ## ✅ 15. "Skip to content" — DONE (2026-08-09)
 `app/layout.tsx` skip link now targets `#work`, not `#main`. Project pages have
 no `#work`, so the browser falls back to the document top — also correct there,
