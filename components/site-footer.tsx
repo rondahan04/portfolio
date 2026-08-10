@@ -7,7 +7,10 @@ export function SiteFooter() {
         <p className="font-mono text-xs text-muted">
           © {new Date().getFullYear()} {site.name}
         </p>
-        <div className="flex items-center gap-5">
+        {/* Must wrap: three links (email, github, linkedin) do not fit one
+            390px row, and without this the footer pushed the whole document
+            to 470px and gave the page a horizontal scrollbar. */}
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
           {/* Padding + negative margin grows the tap target to 44px without
               changing the footer's visual spacing. These were 16px tall. */}
           <a
