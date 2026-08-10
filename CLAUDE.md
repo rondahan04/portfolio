@@ -105,24 +105,52 @@ False positive. The 2 alt-less imgs are the light-theme stats variants, which
 are intentionally `alt=""` + `aria-hidden="true"` (decorative theme dupes; the
 dark variant carries real alt). A11y is correct. No action.
 
-## ⬜ 6. Standalone game page dead-end — REOPENED (2026-08-06, session 7)
-Was fixed with a `#back-to-portfolio` link (`← Portfolio`, `target="_top"`) in
-`public/games/icy-tower/index.html` + `style.css`. **User asked for it removed;
-reverted in `2c66d7b`.** It covered the ICY TOWER logo, and inside the embed it
-duplicated the Close button that was already there.
+## ✅ 6. Standalone game page dead-end — DONE (2026-08-10, session 9)
+Fixed **without touching the game's markup**, as the reopened note required.
+The earlier in-game `#back-to-portfolio` link stays deleted.
 
-So `/games/icy-tower/` is a dead end again — no in-page way back. The embed on
-`/projects/icy-tower` is fine (its own Close button). If this is worth fixing
-again, put the control on the **host page**, not in the game's markup —
-`public/games/` is a vendored copy of the `rondahan04/icy_tower` repo and every
-edit there widens the drift (see below).
+Root of it: `/games/icy-tower/index.html` is an iframe payload, not a page, and
+the site was routing people to it — `next.config.ts` had
+`/projects/icy-tower/play` → the bare frame.
 
-## ⚠️ 11. `public/games/icy-tower/` has diverged from its upstream repo
-The deployed game carries embed-specific changes never pushed to
-`github.com/rondahan04/icy_tower`: audio muted by default and `preventDefault()`
-on the scroll keys (session 6, 19 diff lines). Documented in that repo's README
-under Known gaps. Decide whether to upstream them behind a flag or accept the
-fork as permanent — right now `git pull`ing the game would silently undo both.
+- Both aliases (`/projects/icy-tower/play`, `/games/icy-tower`) now redirect to
+  `/projects/icy-tower#play` — the embed, which has site chrome and a Close
+  button. **307 on both.** The `/play` one used to be a 308 pointing at the dead
+  end, so anyone who cached it is stuck; same reasoning as TODO 10.
+- No rule is needed for `/games/icy-tower/` — Next normalises the trailing
+  slash to the bare path (308) which then matches. An explicit rule there is
+  dead config; it was added, proven never to fire, and removed.
+- `app/robots.ts` disallows `/games/` so crawlers stop treating the frame as a
+  landing page. Crawler-only — the embed still loads it fine (and the iframe is
+  click-to-load anyway, so a rendering crawler never fetches it).
+- `/games/icy-tower/index.html` deliberately still serves 200. Redirecting it
+  would break the embed.
+
+## ✅ 11. Game fork re-merged with upstream — DONE (2026-08-10, session 9)
+Drift is **zero**. `index.html`, `style.css` and every asset were already
+identical; only `game.js` differed, in two hunks.
+
+Upstreamed as `rondahan04/icy_tower@3b005e1` rather than kept as a fork:
+
+- **Scroll keys** — `preventDefault()` on `{32,37,38,39,40}` went up
+  unconditionally. It is not embed-specific; arrow keys scrolling the page
+  mid-jump is wrong on the standalone page too.
+- **Muted audio** — this one *is* context-specific, so it became conditional
+  instead of a build flag: `const EMBEDDED = window.self !== window.top`, and
+  `soundMuted`/`musicMuted` default to it. Framed → muted; opened directly →
+  the original defaults. Self-detecting, so there is nothing to configure and
+  nothing to keep in sync.
+- That repo's README gained an **Embedding** section and dropped the two Known
+  gaps that described the drift.
+
+`public/games/icy-tower/` is now byte-identical to upstream, so pulling it is
+safe. **Keep it that way** — the next change to the game belongs upstream
+first, then copied down.
+
+Verified in-browser: standalone `{EMBEDDED:false, soundMuted:false}`, embed
+`{EMBEDDED:true, soundMuted:true, musicMuted:true}`; synthetic keydowns
+prevented for all five scroll keys and *not* for Enter; host `scrollY` 600→600
+with focus in the frame, 600→616 with focus outside (negative control).
 
 ## ✅ 7. Smoke tests — DONE (2026-08-06)
 `tests/content.test.mts` (Node built-in runner, zero deps): asserts each project
@@ -310,18 +338,35 @@ The two screenshots shipped in `3bd20ed` are real and honest, but both are
 compromised in ways worth fixing when there's appetite. **User deferred this;
 do not re-open unprompted.**
 
+**Status 2026-08-10 (session 8d):** items 1 and 2 are now closed — see the
+struck-through notes below. Only item 3 (the results table) is still open, and
+it is blocked on OpenAI credits.
+
 Three things to fix, in dependency order:
 
-1. **The font.** `web/app/globals.css` in `rondahan04/shopping_websites_scraper`
+1. ~~**The font.**~~ **CLOSED — the font cannot be added.** Diastema is a
+   commercial typeface by Issam Type, free for personal use only. It exists
+   nowhere on disk, was never in git history, and could not legally be
+   committed to a public repo even with a purchased webfont licence — that is
+   redistribution. So the dangling `@font-face` was **removed**, not satisfied
+   (`a803b27`), with a comment recording what it was.
+   **Correction to the note below: the demo never rendered in the Georgia
+   fallback.** It renders in **Fraunces**, which loads fine from Google Fonts.
+   The 404 was a failing request, not a visual defect, and the shipped captures
+   show the intended typography. Live demo now has zero failed requests and
+   zero console errors. Original text: `web/app/globals.css` in `rondahan04/shopping_websites_scraper`
    declares `@font-face` for Diastema at `/fonts/Diastema-Regular.woff2`, but
    `web/public/` has no `fonts/` directory. It 404s on every load, so both
    shipped captures render in the Georgia/serif fallback rather than the
    intended display face. Fix the repo first, then recapture.
-2. **The missing manifest.** `web/` has no `package.json` in the repo or the
-   local copy, so the UI cannot be installed as published. The reconstruction
-   used for these captures is throwaway (scratchpad, deleted). Deps are only
-   `next`, `react`, `react-dom`. Committing a real manifest upstream makes this
-   repeatable instead of a session-local trick.
+2. ~~**The missing manifest.**~~ **CLOSED.** `web/package.json` is now committed
+   upstream (`next`, `react`, `react-dom` — nothing else), and `.gitignore`
+   gained `!web/package.json` / `!web/package-lock.json` negations to survive
+   the blanket `package.json` exclusion on line 100. The UI installs as
+   published; the demo build on Vercel is built from it. Original text: `web/`
+   had no `package.json` in the repo or the local copy, so the UI could not be
+   installed as published, and the reconstruction used for the captures was a
+   throwaway scratchpad trick.
 3. **A results table.** Deliberately absent today. Needs OpenAI credits
    (the key supplied returned `429 insufficient_quota`) and a Firecrawl key, so
    stages 3-4 can run. Without them the fuzzy matcher alone returned a **1TB**
@@ -333,7 +378,16 @@ Three things to fix, in dependency order:
 Recipe for standing the whole thing up again is in `docs/log.md` under
 session 8b.
 
-## ⬜ 21. Only 1 of 5 projects is clickable
+## ⬜ 21. Only 3 of 5 projects are clickable (was 1 of 5)
+Icy Tower plays inline via the embed, and ScrapeGoat's UI now has a live demo
+build on Vercel. Remaining: **Table Tennis**, **PlantAI**, **Automations**.
+PlantAI is deliberately not a candidate — it is WIP and carries a labelled POC
+video instead (TODO 20); dressing it as shipped is the failure TODO 22 warns
+about. Automations has no UI by nature. So Table Tennis is the only one left
+that could become clickable.
+
+Original note follows.
+
 Icy Tower is the only live demo. The landscape check is consistent that a
 runnable demo outperforms another paragraph for student and new-grad
 portfolios. Table Tennis's React recap page is the nearest candidate — it reads
