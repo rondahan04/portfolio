@@ -101,6 +101,27 @@ export default async function ProjectPage({ params }: Props) {
             </div>
           ) : null}
 
+          {/* Above the repo links: a running thing outranks source to read.
+              The note sits next to it so "recorded run" is visible before the
+              click, not discovered on the far side of it. */}
+          {project.demo ? (
+            <div className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2">
+              <a
+                href={project.demo.href}
+                target="_blank"
+                rel="noreferrer noopener"
+                className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-foreground px-5 py-2.5 text-sm font-medium text-background transition-opacity hover:opacity-90"
+              >
+                {project.demo.label}
+                <span aria-hidden="true">↗</span>
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+              {project.demo.note ? (
+                <p className="font-mono text-xs text-muted">{project.demo.note}</p>
+              ) : null}
+            </div>
+          ) : null}
+
           {project.links && project.links.length > 0 ? (
             <div className="mt-8 flex flex-wrap gap-3">
               {project.links.map((link) => (

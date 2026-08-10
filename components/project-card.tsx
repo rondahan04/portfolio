@@ -4,7 +4,7 @@ import { ProjectMedia } from "@/components/project-media";
 import { GitHubMark } from "@/components/github-mark";
 
 export function ProjectCard({ project, index }: { project: Project; index: number }) {
-  const { slug, title, tagline, summary, tags, metrics, cover, status, year, links, playHref, accent } =
+  const { slug, title, tagline, summary, tags, metrics, cover, status, year, links, playHref, demo, accent } =
     project;
 
   /*
@@ -111,6 +111,21 @@ export function ProjectCard({ project, index }: { project: Project; index: numbe
                     <span aria-hidden="true">▶</span>
                     Play it
                   </Link>
+                ) : null}
+
+                {/* Same rank as "Play it": something a visitor can open and
+                    use beats something they have to read about. */}
+                {demo ? (
+                  <a
+                    href={demo.href}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    className="relative z-10 -my-3 inline-flex min-h-11 items-center gap-1.5 py-3 text-sm font-medium text-accent transition-opacity hover:opacity-80"
+                  >
+                    <span aria-hidden="true">↗</span>
+                    {demo.label}
+                    <span className="sr-only"> (opens in a new tab)</span>
+                  </a>
                 ) : null}
 
                 {links?.map((link) => (

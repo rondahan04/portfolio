@@ -103,6 +103,13 @@ export type Project = {
    * external repo links rendered with a GitHub mark and a new-tab target.
    */
   playHref?: string;
+  /**
+   * Externally hosted demo. Separate from `playHref` (which is embedded in the
+   * page) and from `links` (which render with a GitHub mark). `note` is shown
+   * beside it, because a demo that is not the live system has to say so at the
+   * point of the click rather than only after it.
+   */
+  demo?: { href: string; label: string; note?: string };
   /** Said plainly. A portfolio that admits limits reads as more credible. */
   honestly: string;
 };
@@ -390,6 +397,16 @@ export const projects: Project[] = [
     ],
 
     links: [{ label: "Repo", href: `${GH}/shopping_websites_scraper` }],
+
+    /* Frontend only. The real backend needs a headless browser, 30-90s jobs
+       and live API keys, so it cannot sit on a public endpoint - the demo
+       replays one recorded run instead. The note says so before the click,
+       not after it. */
+    demo: {
+      href: "https://scrapegoat-demo.vercel.app",
+      label: "Try the interface",
+      note: "recorded run, not a live scrape",
+    },
 
     cover: {
       src: "/projects/scrapegoat-logo.webp",
