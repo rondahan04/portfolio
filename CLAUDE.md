@@ -237,8 +237,9 @@ built them. The site and the CV described two different people.
 while the CV has listed it all along. Added to `site.ts` (`linkedin`,
 `linkedinHandle`), rendered in the contact row beside GitHub and in the footer.
 Note: `linkedin.com/in/rondahan04` returns **999** to an unauthenticated
-request. That is LinkedIn's anti-bot code, not a dead link, but the slug has
-never been verified against the real profile — worth eyeballing once.
+request. That is LinkedIn's anti-bot code, not a dead link — **user confirmed
+the slug is correct on 2026-08-10.** Do not re-flag it; any future automated
+link check will keep returning 999 and it is a false positive.
 
 ## ✅ 17. No education, experience, or availability — DONE (2026-08-09)
 `grep` for Reichman, Code4Good, IDF, student, graduation across `content/` and
