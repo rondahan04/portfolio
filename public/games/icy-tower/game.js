@@ -151,10 +151,14 @@ const shopBtns = []; // [{x,y,w,h,key}] for click testing
 let shopHovered = null;
 
 // ── Audio mute state ──────────────────────────────────────────
-// Both start muted: the game is embedded in the portfolio page, and audio that
-// starts on its own is hostile there. The menu's SFX / MUSIC buttons turn it on.
-let soundMuted = true;
-let musicMuted = true;
+// Framed builds start muted. The game is embedded in an iframe on
+// rondahan.com, and audio that starts on its own next to a page of text is
+// hostile — the visitor did not ask for it and cannot see where it came from.
+// Opened on its own the original defaults stand. Either way the menu's
+// SFX / MUSIC buttons toggle it.
+const EMBEDDED = window.self !== window.top;
+let soundMuted = EMBEDDED;
+let musicMuted = EMBEDDED;
 const menuMuteBtns = { sfx: null, music: null };
 
 // ── Main menu state ───────────────────────────────────────────
@@ -732,10 +736,9 @@ for (let i = 0; i < 10; i++) {
 const keys = [];
 
 // Arrows and space are the game's controls, but they are also the browser's
-// scroll keys. Left alone they scroll the page — and when the game runs in the
-// portfolio's embed iframe, they scroll the host page out from under it while
-// you are mid-jump. The game owns these keys in every phase. There are no text
-// inputs on this page, so nothing else needs them.
+// scroll keys. Left alone they scroll the page mid-jump — and in an embedded
+// build they scroll the host page out from under the frame. The game owns
+// these keys in every phase; there are no text inputs here to need them.
 const SCROLL_KEYS = new Set([32, 37, 38, 39, 40]);
 
 window.addEventListener('keydown', (e) => {
