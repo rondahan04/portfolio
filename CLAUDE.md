@@ -275,11 +275,35 @@ neither fixed:
   The font 404s on every load and the app silently falls back to Georgia/serif.
   The shipped screenshots therefore show the fallback, not the intended design.
 
-## ⬜ 20. PlantAI still shows no evidence it runs
-The remaining half of finding 19. Its only image is `plantai-sick-plant.webp` —
-an *input* to the app, not the app. Needs 2-3 screenshots of the running Expo
-app (diagnosis screen, treatment plan, nursery map). **User is adding these**;
-wire them into `content/projects.ts` `media[]` when they land.
+## ✅ 20. PlantAI POC recording — DONE (2026-08-10)
+Reframed by the user: PlantAI **should not** claim proof it runs, because it is
+genuinely WIP. So this shipped as a *labelled POC*, not as evidence of a
+product.
+
+Source `~/Documents/FromIdeaToAppUsingAI/PlantAI POC.mov` — 2560×1080, 162s,
+75fps, 144MB. Device bounds found by scanning for the desktop wallpaper colour
+(a Python/PIL scan walking outward from inside the device, because a naive
+top-down scan stops at the simulator title bar, which is dark rather than
+blue): **`crop=350:738:2033:164`**.
+
+Trimmed **41s-147s**: the head is 40s of a motionless landing screen, the tail
+leaves the app into an in-app browser. What's left is the flow — tap, ~8s of
+real analysis latency, diagnosis, treatment plan, nurseries. 30fps, audio
+stripped, 2.8MB. Poster is the diagnosis screen (17s in).
+
+Caption states what a smooth video would otherwise oversell: **confidence on
+this run is 48%**, and the nursery screens are the static `nurseries.json`, not
+the live scraping pipeline (matches `honestly`).
+
+**New `Media.portrait` flag.** The media block was built for landscape stills
+and forces `w-full`, which rendered a 350×738 phone clip at **702×1524** — a
+wall of video. Portrait items are centred, `max-h-[70vh]`, and clipped with
+`rounded-[2.75rem]` so the recorded desktop doesn't show at the handset's
+rounded corners. Renders 302×630 desktop, 280×591 at 390px.
+
+Originally filed as "needs screenshots proving it runs." That framing was
+wrong and the user corrected it: a WIP project should not be dressed as a
+shipped one. Recorded POC, clearly labelled, is the honest version.
 
 ## ⬜ 23. ScrapeGoat imagery — revisit later (deferred 2026-08-10)
 The two screenshots shipped in `3bd20ed` are real and honest, but both are
