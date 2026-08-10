@@ -280,6 +280,34 @@ an *input* to the app, not the app. Needs 2-3 screenshots of the running Expo
 app (diagnosis screen, treatment plan, nursery map). **User is adding these**;
 wire them into `content/projects.ts` `media[]` when they land.
 
+## ⬜ 23. ScrapeGoat imagery — revisit later (deferred 2026-08-10)
+The two screenshots shipped in `3bd20ed` are real and honest, but both are
+compromised in ways worth fixing when there's appetite. **User deferred this;
+do not re-open unprompted.**
+
+Three things to fix, in dependency order:
+
+1. **The font.** `web/app/globals.css` in `rondahan04/shopping_websites_scraper`
+   declares `@font-face` for Diastema at `/fonts/Diastema-Regular.woff2`, but
+   `web/public/` has no `fonts/` directory. It 404s on every load, so both
+   shipped captures render in the Georgia/serif fallback rather than the
+   intended display face. Fix the repo first, then recapture.
+2. **The missing manifest.** `web/` has no `package.json` in the repo or the
+   local copy, so the UI cannot be installed as published. The reconstruction
+   used for these captures is throwaway (scratchpad, deleted). Deps are only
+   `next`, `react`, `react-dom`. Committing a real manifest upstream makes this
+   repeatable instead of a session-local trick.
+3. **A results table.** Deliberately absent today. Needs OpenAI credits
+   (the key supplied returned `429 insufficient_quota`) and a Firecrawl key, so
+   stages 3-4 can run. Without them the fuzzy matcher alone returned a **1TB**
+   drive for a **2TB** query at $725.97 — the exact failure the LLM
+   verification pass prevents. Do not ship a results screenshot until those
+   stages are live; a capture with the safety net off argues against the
+   project.
+
+Recipe for standing the whole thing up again is in `docs/log.md` under
+session 8b.
+
 ## ⬜ 21. Only 1 of 5 projects is clickable
 Icy Tower is the only live demo. The landscape check is consistent that a
 runnable demo outperforms another paragraph for student and new-grad
