@@ -391,6 +391,29 @@ export const projects: Project[] = [
       transparent: true,
     },
 
+    /* Captured from a real local run against the live retailers, not mocked.
+       Deliberately no results table: reproducing one needs the OpenAI and
+       Firecrawl keys that stages 3 and 4 depend on, and a run with those
+       stages disabled matched a 1TB drive to a 2TB query - exactly the
+       failure the LLM verification pass exists to prevent. A screenshot of
+       the system with its safety net off would misrepresent it. */
+    media: [
+      {
+        src: "/projects/scrapegoat-search.webp",
+        alt: "ScrapeGoat's search screen: a terminal-styled prompt reading 'what are you comparing?' above a query field and a scan button",
+        caption:
+          "The entry point. One query fans out to Amazon, Best Buy, Walmart and Newegg at once, so the wait is the slowest retailer rather than the sum of all four.",
+        fit: "contain",
+      },
+      {
+        src: "/projects/scrapegoat-run.webp",
+        alt: "A run in progress at 62%: a status line reading 'Finished with Best Buy - no price found this time', a progress bar, a list of completed stores, and a small dodge game filling the wait",
+        caption:
+          "A live run. Because a full scrape takes 30 to 90 seconds, the API returns a job ID immediately and the UI polls it: the bar, the per-store line and the result cards all update as each retailer finishes. The dodge game fills the wait, which is the difference between a page that looks busy and one that looks broken.",
+        fit: "contain",
+      },
+    ],
+
     stack: [
       {
         label: "Backend",
