@@ -294,14 +294,18 @@ the LLM verification pass disabled, a run matched a **1TB** drive to a **2TB**
 query at $725.97 — exactly the failure that pass exists to prevent. A
 screenshot of the system with its safety net off would misrepresent it.
 
-Two things found while doing this, both in `rondahan04/shopping_websites_scraper`,
-neither fixed:
+Two things found while doing this, both in `rondahan04/shopping_websites_scraper`.
+**Both fixed since — see TODO 23 items 1 and 2 for what actually happened**
+(the font could not be licensed, so the `@font-face` was removed rather than
+satisfied; the manifest is committed upstream):
 - **`web/` has no `package.json` anywhere**, including the local copy. The web
   UI cannot be installed or run as published. Same shape as TODO 11's drift.
 - **`web/app/globals.css` declares `@font-face` for Diastema** at
   `/fonts/Diastema-Regular.woff2`, but `web/public/` has no `fonts/` directory.
   The font 404s on every load and the app silently falls back to Georgia/serif.
   The shipped screenshots therefore show the fallback, not the intended design.
+  *(Later disproved — it fell back to Fraunces, not Georgia. The captures show
+  the intended typography.)*
 
 ## ✅ 20. PlantAI POC recording — DONE (2026-08-10)
 Reframed by the user: PlantAI **should not** claim proof it runs, because it is
@@ -342,6 +346,13 @@ do not re-open unprompted.**
 struck-through notes below. Only item 3 (the results table) is still open, and
 it is blocked on OpenAI credits.
 
+**Status 2026-08-11 (session 10):** still blocked, but the blocker narrowed to
+one thing. **Firecrawl is live and working; only OpenAI credits are missing**
+(`credit_balance_exhausted` — verified directly with a 5-token request before
+spending setup time on it). A fresh run scored **3/4 stores, exit 0** — Amazon
+$79.99, Walmart $79.99, Newegg $89.99 — which also retires the session 8b claim
+that only Amazon can be cracked.
+
 Three things to fix, in dependency order:
 
 1. ~~**The font.**~~ **CLOSED — the font cannot be added.** Diastema is a
@@ -367,16 +378,31 @@ Three things to fix, in dependency order:
    had no `package.json` in the repo or the local copy, so the UI could not be
    installed as published, and the reconstruction used for the captures was a
    throwaway scratchpad trick.
-3. **A results table.** Deliberately absent today. Needs OpenAI credits
-   (the key supplied returned `429 insufficient_quota`) and a Firecrawl key, so
-   stages 3-4 can run. Without them the fuzzy matcher alone returned a **1TB**
-   drive for a **2TB** query at $725.97 — the exact failure the LLM
-   verification pass prevents. Do not ship a results screenshot until those
-   stages are live; a capture with the safety net off argues against the
-   project.
+3. **A results table.** Deliberately absent today. **Blocked on OpenAI credits
+   only** — Firecrawl works (session 10). Without the model, the fuzzy matcher
+   alone returned a **1TB** drive for a **2TB** query at $725.97 — the exact
+   failure the LLM verification pass prevents. Do not ship a results screenshot
+   until stages 3-4 are live; a capture with the safety net off argues against
+   the project.
+   **The demo the site links to no longer hides this** (session 10, `415c450`):
+   the shipped fixture was captured during a no-credit run where every check
+   failed open, and the page presented it as clean. It now names all six
+   degraded components and stops heading the panel "AI Review Trust Analysis"
+   when the labels came from the heuristic. **Nothing scraped was altered** —
+   prices, titles, ratings, counts and URLs are byte-for-byte as captured; the
+   cause strings were lifted verbatim from that run's own timeline log.
+   So the demo is honest as it stands. A results table is an upgrade, not a
+   fix, and stays deferred until credits exist.
 
 Recipe for standing the whole thing up again is in `docs/log.md` under
 session 8b.
+
+**Correction from session 10 — Best Buy is not being blocked.** Session 8b
+logged all three non-Amazon stores as anti-bot blocks. Actually: Best Buy
+returns `ERR_HTTP2_PROTOCOL_ERROR` on every Playwright nav, and Firecrawl
+returns **500** on Best Buy URLs while succeeding on the other three. Transport
+fault plus an upstream fault, not anti-bot. Do not describe it as blocking on
+the site or in any README.
 
 ## ⬜ 21. Only 3 of 5 projects are clickable (was 1 of 5)
 Icy Tower plays inline via the embed, and ScrapeGoat's UI now has a live demo
@@ -395,6 +421,24 @@ a CSV that already exists, so it is a deploy problem rather than a build one —
 but its repo is missing the trained ball detector, so anything shipped must be
 labelled as output from a prior run. This was approach C in D1 and was **not**
 chosen; logged so the option is not lost.
+
+## ⬜ 24. Rotate the API keys pasted into chat (open since session 8b)
+Four live API keys were pasted into Claude transcripts across sessions 8b-10
+while standing ScrapeGoat up. **They have never been rotated.**
+
+**The exposure is the transcript, not git.** Verified 2026-08-11: no `.env` or
+credential file was ever added in `rondahan04/shopping_websites_scraper`'s
+history (`git log --all --diff-filter=A`), and the repo references exactly two
+key names, `OPENAI_API_KEY` and `FIRECRAWL_API_KEY`. Every key used locally
+lived in scratchpad at `chmod 600`, outside every git tree, and was deleted
+after use. So nothing needs scrubbing from a repo — the keys just need
+replacing at the provider.
+
+**The Firecrawl key is the one that matters.** It is live, working, and
+currently billable. The OpenAI keys are on an account with
+`credit_balance_exhausted`, so an attacker gets nothing from them today — but
+that stops being true the moment credits are topped up, which is exactly what
+TODO 23 item 3 is waiting for. **Rotate before adding credits, not after.**
 
 ## ✅ 22. Usage claims — CLOSED THE OTHER WAY (2026-08-10)
 The review proposed adding a real-users signal, on the reading that
