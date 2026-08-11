@@ -52,7 +52,7 @@ export const site = {
     degree: "B.Sc. Computer Science",
     school: "Reichman University",
     period: "10/2024 - expected 08/2027",
-    detail: "Data Structures (86), Operating Systems (93), Algorithms, OOP",
+    detail: "Algorithms (86), Operating Systems (93), Data Structures, OOP",
   },
   /**
    * Newest first. Two entries, both real: one current and technical, one that
