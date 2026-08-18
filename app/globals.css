@@ -112,14 +112,40 @@ body {
 }
 
 /* Icon swap is driven by the attribute, not React state, so the correct one
-   is painted on the very first frame. */
+   is painted on the very first frame.
+
+   Both icons stay in the DOM and share one grid cell, so they overlap and the
+   button never reflows mid-swap. Visibility is opacity/blur/scale rather than
+   `display`, because `display` is not animatable. The global
+   prefers-reduced-motion rule above already flattens the transition. */
+.theme-icon-swap {
+  display: inline-grid;
+}
+
+.theme-icon-swap > svg {
+  grid-area: 1 / 1;
+}
+
+/* Armed by the component one commit after hydration, so the boot script's
+   theme write lands as a plain state change rather than an animation. */
+.theme-icon-swap[data-animated] > svg {
+  transition:
+    opacity 250ms ease-in-out,
+    filter 250ms ease-in-out,
+    transform 250ms ease-in-out;
+}
+
 .theme-icon-moon,
 :root[data-theme="light"] .theme-icon-sun {
-  display: none;
+  opacity: 0;
+  filter: blur(2px);
+  transform: scale(0.25);
 }
 
 :root[data-theme="light"] .theme-icon-moon {
-  display: block;
+  opacity: 1;
+  filter: blur(0);
+  transform: scale(1);
 }
 
 /* GitHub stat cards bake their colours in at request time, so each theme gets
