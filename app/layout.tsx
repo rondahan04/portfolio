@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
+import { SiteBackdrop } from "@/components/site-backdrop";
 import { Geist, Geist_Mono } from "next/font/google";
 import { site } from "@/content/site";
 import { SiteHeader } from "@/components/site-header";
@@ -92,7 +93,7 @@ export default function RootLayout({
           strategy="beforeInteractive"
           dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }}
         />
-        <div className="page-backdrop" aria-hidden="true" />
+        <SiteBackdrop />
         {/* Not #main: that wraps the whole page, so skipping to it moves
             nothing. #work is the first thing a keyboard or screen-reader user
             is actually trying to reach. Project pages have no #work, so the

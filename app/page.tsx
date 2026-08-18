@@ -1,6 +1,6 @@
 import { projects } from "@/content/projects";
 import { site, skills } from "@/content/site";
-import { ProjectCard } from "@/components/project-card";
+import { Work } from "@/components/work";
 import { Hero } from "@/components/hero";
 import { Reveal } from "@/components/reveal";
 import { GitHubStats } from "@/components/github-stats";
@@ -28,13 +28,7 @@ export default function Home() {
             </div>
           </Reveal>
 
-          <div className="flex flex-col gap-6">
-            {projects.map((project, i) => (
-              <Reveal key={project.slug} delay={i === 0 ? 0 : 60}>
-                <ProjectCard project={project} index={i} />
-              </Reveal>
-            ))}
-          </div>
+          <Work projects={projects} />
         </div>
       </section>
 
