@@ -57,6 +57,14 @@ export interface CoverflowCarouselProps {
 /** Pixels of pointer travel after which a press stops counting as a click. */
 const DRAG_SLOP = 6;
 
+/** Accumulated horizontal wheel delta that counts as one swipe. */
+const WHEEL_THRESHOLD = 40;
+
+/** Quiet time that ends a wheel gesture. Long enough to outlast the gaps
+    inside a trackpad inertia tail, short enough that two deliberate swipes in
+    a row both register. */
+const IDLE_GAP_MS = 180;
+
 export function CoverflowCarousel({
   slides,
   rotate = 44,
@@ -195,7 +203,7 @@ export function CoverflowCarousel({
      and without this it did nothing — the rack only answered to a click-drag,
      which is a mouse gesture. Deltas are accumulated rather than acted on one
      by one, because a single swipe arrives as a burst of small events. */
-  const wheelRef = React.useRef({ sum: 0, until: 0, last: 0 });
+  const wheelRef = React.useRef({ sum: 0, last: 0, armed: true });
 
   const onWheel = (event: React.WheelEvent<HTMLDivElement>) => {
     // Vertical intent belongs to the page. Only a clearly sideways gesture is
@@ -204,23 +212,27 @@ export function CoverflowCarousel({
 
     const now = performance.now();
     const wheel = wheelRef.current;
-
-    // One gesture moves one card. The rest of the burst is swallowed until the
-    // rack has settled, otherwise a single flick throws it three cards along.
-    if (now < wheel.until) return;
-
-    // A gesture that stops for a moment starts a fresh count. This has to
-    // measure from the previous wheel event, not from the cooldown stamp —
-    // against the stamp the very first swipe of a session is always "stale",
-    // so the total resets on every event and never reaches the threshold.
-    if (now - wheel.last > 300) wheel.sum = 0;
+    const sinceLast = now - wheel.last;
     wheel.last = now;
-    wheel.sum += event.deltaX;
 
-    if (Math.abs(wheel.sum) < 40) return;
+    /* One gesture, one card — and a gesture ends when the events stop, not
+       after a fixed delay. A trackpad flick keeps delivering deltas through
+       its inertia tail for a second or more, so a timed cooldown just lets the
+       tail trigger again: an 800ms flick moved three cards. Firing disarms the
+       handler, and only a quiet gap re-arms it. */
+    if (sinceLast > IDLE_GAP_MS) {
+      wheel.sum = 0;
+      wheel.armed = true;
+    }
+
+    if (!wheel.armed) return;
+
+    wheel.sum += event.deltaX;
+    if (Math.abs(wheel.sum) < WHEEL_THRESHOLD) return;
+
     nudge(wheel.sum > 0 ? 1 : -1);
     wheel.sum = 0;
-    wheel.until = now + 260;
+    wheel.armed = false;
   };
 
   const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
