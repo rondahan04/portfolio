@@ -422,6 +422,25 @@ but its repo is missing the trained ball detector, so anything shipped must be
 labelled as output from a prior run. This was approach C in D1 and was **not**
 chosen; logged so the option is not lost.
 
+## ⬜ 25. Coverflow rack — verify trackpad swipe on real hardware (open since session 12f)
+The project rack (`components/ui/coverflow-carousel.tsx`) now handles horizontal
+trackpad flicks via a native `{ passive: false }` wheel listener with velocity
+carry on settle. Simulated bursts pass in Playwright, but the user reported the
+first swipe working and later ones feeling stuck — fixed in code, **not yet
+confirmed on their machine.**
+
+Check on a real trackpad (not just arrow buttons or synthetic wheel events):
+
+- Several swipes in a row, both directions, feel continuous — not one-and-done
+- Second and third flicks are not swallowed by browser back/forward or scroll chaining
+- A slow partial swipe still commits forward/back (velocity carry), not snap-back
+- Vertical page scroll past the rack is unaffected
+
+Also spot-check: centre card click navigates, drag advances without navigating,
+arrow buttons one card per click.
+
+---
+
 ## ⬜ 24. Rotate the API keys pasted into chat (open since session 8b)
 Four live API keys were pasted into Claude transcripts across sessions 8b-10
 while standing ScrapeGoat up. **They have never been rotated.**

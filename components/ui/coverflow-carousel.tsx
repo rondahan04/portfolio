@@ -57,13 +57,9 @@ export interface CoverflowCarouselProps {
 /** Pixels of pointer travel after which a press stops counting as a click. */
 const DRAG_SLOP = 6;
 
-/** Accumulated horizontal wheel delta that counts as one swipe. */
-const WHEEL_THRESHOLD = 40;
-
-/** Quiet time that ends a wheel gesture. Long enough to outlast the gaps
-    inside a trackpad inertia tail, short enough that two deliberate swipes in
-    a row both register. */
-const IDLE_GAP_MS = 180;
+/** Quiet gap after the last wheel delta before snapping — long enough that a
+    trackpad flick reads as one gesture, short enough the next one isn't delayed. */
+const WHEEL_IDLE_MS = 160;
 
 export function CoverflowCarousel({
   slides,
@@ -197,43 +193,32 @@ export function CoverflowCarousel({
     [clamp, settle],
   );
 
+  const settleRef = React.useRef(settle);
+  const clampRef = React.useRef(clamp);
+  const indexAtRef = React.useRef(indexAt);
+  const paintRef = React.useRef(paint);
+  const selectedRef = React.useRef(selected);
+
+  React.useEffect(() => {
+    settleRef.current = settle;
+    clampRef.current = clamp;
+    indexAtRef.current = indexAt;
+    paintRef.current = paint;
+    selectedRef.current = selected;
+  });
+
   /* Local addition: trackpad and horizontal-wheel swipe.
 
      A two-finger sideways swipe is the gesture people reach for on a laptop,
      and without this it did nothing — the rack only answered to a click-drag,
-     which is a mouse gesture. Deltas are accumulated rather than acted on one
-     by one, because a single swipe arrives as a burst of small events. */
-  const wheelRef = React.useRef({ sum: 0, last: 0, armed: true });
-
-  const onWheel = (event: React.WheelEvent<HTMLDivElement>) => {
-    // Vertical intent belongs to the page. Only a clearly sideways gesture is
-    // ours, so scrolling past the rack never snags on it.
-    if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
-
-    const now = performance.now();
-    const wheel = wheelRef.current;
-    const sinceLast = now - wheel.last;
-    wheel.last = now;
-
-    /* One gesture, one card — and a gesture ends when the events stop, not
-       after a fixed delay. A trackpad flick keeps delivering deltas through
-       its inertia tail for a second or more, so a timed cooldown just lets the
-       tail trigger again: an 800ms flick moved three cards. Firing disarms the
-       handler, and only a quiet gap re-arms it. */
-    if (sinceLast > IDLE_GAP_MS) {
-      wheel.sum = 0;
-      wheel.armed = true;
-    }
-
-    if (!wheel.armed) return;
-
-    wheel.sum += event.deltaX;
-    if (Math.abs(wheel.sum) < WHEEL_THRESHOLD) return;
-
-    nudge(wheel.sum > 0 ? 1 : -1);
-    wheel.sum = 0;
-    wheel.armed = false;
-  };
+     which is a mouse gesture. Wheel deltas drive `pos` directly, same as a
+     drag, and the snap at the end uses the same velocity carry as a throw. */
+  const wheelRef = React.useRef({
+    idleTimer: null as number | null,
+    v: 0,
+    t: 0,
+    lastPos: 0,
+  });
 
   const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
     if (rafRef.current !== null) {
@@ -335,18 +320,83 @@ export function CoverflowCarousel({
       const card = cardRefs.current[0];
       if (!card) return;
       widthRef.current = card.offsetWidth;
-      paint();
+      paintRef.current();
+    };
+
+    const onWheel = (event: WheelEvent) => {
+      // Vertical intent belongs to the page. Only a clearly sideways gesture is
+      // ours, so scrolling past the rack never snags on it.
+      if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
+
+      const pitch = widthRef.current * (1 + gap);
+      if (!pitch) return;
+
+      // Without this the browser keeps the second horizontal flick for history
+      // navigation or scroll chaining, which reads as "stuck after the first swipe".
+      event.preventDefault();
+
+      if (rafRef.current !== null) {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      }
+
+      const wheel = wheelRef.current;
+      const now = performance.now();
+
+      // A quiet gap means a new gesture — don't let the previous flick's
+      // velocity carry into this one.
+      if (wheel.idleTimer === null && wheel.t > 0 && now - wheel.t > WHEEL_IDLE_MS) {
+        wheel.v = 0;
+      }
+
+      const previous = posRef.current;
+
+      // Same sign as pointer drag: swipe left advances, swipe right rewinds.
+      posRef.current = clampRef.current(posRef.current - event.deltaX / pitch);
+      targetRef.current = posRef.current;
+
+      wheel.v =
+        ((posRef.current - previous) / Math.max(now - wheel.t, 1)) * 1000;
+      wheel.t = now;
+      wheel.lastPos = posRef.current;
+
+      const index = indexAtRef.current(posRef.current);
+      if (index !== selectedRef.current) setSelected(index);
+      paintRef.current();
+
+      if (wheel.idleTimer !== null) {
+        window.clearTimeout(wheel.idleTimer);
+      }
+      wheel.idleTimer = window.setTimeout(() => {
+        wheel.idleTimer = null;
+        // Same throw carry as pointer release — a slow swipe that only nudges
+        // partway still commits forward/back instead of snapping to where it started.
+        const carried = Math.max(-2, Math.min(2, wheel.v * 0.18));
+        settleRef.current(
+          clampRef.current(Math.round(posRef.current + carried)),
+        );
+      }, WHEEL_IDLE_MS);
     };
 
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(frame);
-    return () => observer.disconnect();
-  }, [paint]);
+    frame.addEventListener("wheel", onWheel, { passive: false });
+    return () => {
+      observer.disconnect();
+      frame.removeEventListener("wheel", onWheel);
+      if (wheelRef.current.idleTimer !== null) {
+        window.clearTimeout(wheelRef.current.idleTimer);
+      }
+    };
+  }, [gap]);
 
   React.useEffect(
     () => () => {
       if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+      if (wheelRef.current.idleTimer !== null) {
+        window.clearTimeout(wheelRef.current.idleTimer);
+      }
     },
     [],
   );
@@ -369,7 +419,6 @@ export function CoverflowCarousel({
           onPointerMove={onPointerMove}
           onPointerUp={endDrag}
           onPointerCancel={endDrag}
-          onWheel={onWheel}
           onKeyDown={(event) => {
             if (event.key === "ArrowLeft") {
               event.preventDefault();
