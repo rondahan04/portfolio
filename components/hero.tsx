@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { HeroBoard } from "@/components/hero-board";
 import { site } from "@/content/site";
 import { projects } from "@/content/projects";
 
@@ -38,15 +39,14 @@ export function Hero() {
           {site.availability}
         </p>
 
-        <h1 className="mt-6 text-[clamp(2.75rem,10vw,7rem)] font-semibold leading-[0.94] tracking-[-0.04em]">
-          {site.name}
-        </h1>
+        {/* The board paints the headline one character per cell, which is 132
+            divs of nothing to a crawler or a screen reader. This carries the
+            same words as real text for both. */}
+        <h1 className="sr-only">{site.name} — Software Developer</h1>
 
-        {/* The sentence that answers "what do you do?" — it used to sit on the
-            last slide at ~6,800px, i.e. after anyone had stopped reading. */}
-        <p className="mt-6 max-w-2xl text-[clamp(1.15rem,2.6vw,1.6rem)] font-medium leading-[1.35] tracking-[-0.01em] text-foreground">
-          {site.tagline}
-        </p>
+        <div className="mt-8">
+          <HeroBoard />
+        </div>
 
         {/* The qualifying facts, on the first screen. A recruiter screening for
             a student role should not have to open the CV to find out this one

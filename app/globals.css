@@ -45,6 +45,12 @@
   --selection: rgba(51, 85, 224, 0.18);
 }
 
+/* Tailwind v4 points `dark:` at prefers-color-scheme by default, but this site
+   resolves the theme to an explicit attribute and lets the toggle override the
+   OS. Repointing the variant keeps vendored components under components/ui/,
+   which are written with `dark:`, following the switch instead of the OS. */
+@custom-variant dark (&:where(:root[data-theme="dark"] *, :root[data-theme="dark"]));
+
 @theme inline {
   --color-background: var(--background);
   --color-surface: var(--surface);
