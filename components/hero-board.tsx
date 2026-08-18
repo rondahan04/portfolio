@@ -63,14 +63,15 @@ export function HeroBoard() {
 
   return (
     <div aria-hidden="true">
-      {/* The board centres itself and runs to 3xl by default. Everything else
-          in the hero is left-aligned against the same gutter, and the extra
-          width costs vertical space the work grid needs to stay in the first
-          screen, so both are overridden here. */}
+      {/* The board centres itself and caps at 3xl by default. It runs the
+          full width of the hero column here instead, left-aligned on the same
+          gutter as everything below it. Two rows rather than the stock six is
+          what pays for the extra width: at 22 columns the cells stay large
+          without the four blank rows pushing the work grid off the screen. */}
       <TextFlippingBoard
         text={BOARD_TEXT}
         rowCount={2}
-        className="mx-0 max-w-2xl"
+        className="mx-0 max-w-none"
       />
     </div>
   );

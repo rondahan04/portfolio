@@ -31,22 +31,20 @@ export function Hero() {
           the top of the work grid to sit inside the first screen, so the page
           shows it continues instead of having to say so. */}
       <div className="relative mx-auto max-w-5xl px-5 py-16 sm:px-8 sm:py-24">
-        <p className="inline-flex items-center gap-2.5 rounded-full border border-border bg-surface/80 px-3.5 py-1.5 font-mono text-xs text-muted backdrop-blur">
+        {/* The board paints the headline one character per cell, which is 44
+            divs of nothing to a crawler or a screen reader. This carries the
+            same words as real text for both. */}
+        <h1 className="sr-only">{site.name} — Software Developer</h1>
+
+        <HeroBoard />
+
+        <p className="mt-8 inline-flex items-center gap-2.5 rounded-full border border-border bg-surface/80 px-3.5 py-1.5 font-mono text-xs text-muted backdrop-blur">
           <span
             className="h-1.5 w-1.5 rounded-full bg-accent"
             aria-hidden="true"
           />
           {site.availability}
         </p>
-
-        {/* The board paints the headline one character per cell, which is 132
-            divs of nothing to a crawler or a screen reader. This carries the
-            same words as real text for both. */}
-        <h1 className="sr-only">{site.name} — Software Developer</h1>
-
-        <div className="mt-8">
-          <HeroBoard />
-        </div>
 
         {/* The qualifying facts, on the first screen. A recruiter screening for
             a student role should not have to open the CV to find out this one

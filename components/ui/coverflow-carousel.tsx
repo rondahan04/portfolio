@@ -189,6 +189,40 @@ export function CoverflowCarousel({
     [clamp, settle],
   );
 
+  /* Local addition: trackpad and horizontal-wheel swipe.
+
+     A two-finger sideways swipe is the gesture people reach for on a laptop,
+     and without this it did nothing — the rack only answered to a click-drag,
+     which is a mouse gesture. Deltas are accumulated rather than acted on one
+     by one, because a single swipe arrives as a burst of small events. */
+  const wheelRef = React.useRef({ sum: 0, until: 0, last: 0 });
+
+  const onWheel = (event: React.WheelEvent<HTMLDivElement>) => {
+    // Vertical intent belongs to the page. Only a clearly sideways gesture is
+    // ours, so scrolling past the rack never snags on it.
+    if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
+
+    const now = performance.now();
+    const wheel = wheelRef.current;
+
+    // One gesture moves one card. The rest of the burst is swallowed until the
+    // rack has settled, otherwise a single flick throws it three cards along.
+    if (now < wheel.until) return;
+
+    // A gesture that stops for a moment starts a fresh count. This has to
+    // measure from the previous wheel event, not from the cooldown stamp —
+    // against the stamp the very first swipe of a session is always "stale",
+    // so the total resets on every event and never reaches the threshold.
+    if (now - wheel.last > 300) wheel.sum = 0;
+    wheel.last = now;
+    wheel.sum += event.deltaX;
+
+    if (Math.abs(wheel.sum) < 40) return;
+    nudge(wheel.sum > 0 ? 1 : -1);
+    wheel.sum = 0;
+    wheel.until = now + 260;
+  };
+
   const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
     if (rafRef.current !== null) {
       cancelAnimationFrame(rafRef.current);
@@ -323,6 +357,7 @@ export function CoverflowCarousel({
           onPointerMove={onPointerMove}
           onPointerUp={endDrag}
           onPointerCancel={endDrag}
+          onWheel={onWheel}
           onKeyDown={(event) => {
             if (event.key === "ArrowLeft") {
               event.preventDefault();

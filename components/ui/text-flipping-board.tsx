@@ -35,8 +35,11 @@ const ACCENT_COLORS: AccentColor[] = [
   { top: "bg-white", bottom: "bg-neutral-100", text: "text-neutral-900" },
 ];
 
+/* The cap was 22px, which is sized for the stock 3xl board. A wider board
+   grows its cells but not its glyphs, so the letters end up floating in the
+   middle of the flap. 30px still clears a cell at the widest the board goes. */
 const CELL_TEXT_STYLE: React.CSSProperties = {
-  fontSize: "clamp(6px, 2vw, 22px)",
+  fontSize: "clamp(6px, 2vw, 30px)",
   lineHeight: 1,
 };
 

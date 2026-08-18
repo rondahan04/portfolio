@@ -44,7 +44,7 @@ export function ProjectCoverflow({ projects }: { projects: Project[] }) {
       showCaption
       showPagination
       showNavigation
-      cardWidth="clamp(190px, 26vw, 320px)"
+      cardWidth="clamp(220px, 34vw, 460px)"
       /* Client-side navigation, so the project page keeps the prefetched
          route and the theme boot script is not re-run. */
       onActivate={(slide) => {
