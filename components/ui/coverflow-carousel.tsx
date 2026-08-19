@@ -351,8 +351,8 @@ export function CoverflowCarousel({
 
       const previous = posRef.current;
 
-      // Same sign as pointer drag: swipe left advances, swipe right rewinds.
-      posRef.current = clampRef.current(posRef.current - event.deltaX / pitch);
+      // Swipe right advances, swipe left rewinds.
+      posRef.current = clampRef.current(posRef.current + event.deltaX / pitch);
       targetRef.current = posRef.current;
 
       wheel.v =
