@@ -17,25 +17,33 @@ import type { Project } from "@/content/projects";
 export function ProjectCoverflow({ projects }: { projects: Project[] }) {
   const router = useRouter();
 
-  const slides: CoverflowSlide[] = projects.map((project) => ({
-    // Every project has a cover; the one video cover has a poster frame, and
-    // a still is what a card wants anyway.
-    src:
-      project.cover?.kind === "video"
-        ? (project.cover.poster ?? "")
-        : (project.cover?.src ?? ""),
-    alt: project.cover?.alt ?? project.title,
-    title: project.title,
-    subtitle: project.tagline,
-    href: `/projects/${project.slug}`,
-    // Two covers are logos or diagrams that must not be cropped square.
-    fit: project.cover?.fit === "contain" ? "contain" : "cover",
-    meta: [
-      { label: "Year", value: project.year },
-      { label: "Stack", value: project.tags.slice(0, 2).join(", ") },
-      ...(project.status ? [{ label: "Status", value: project.status }] : []),
-    ],
-  }));
+  const slides: CoverflowSlide[] = projects.map((project) => {
+    // coverArt is decorative rack-only art; the project page keeps `cover`
+    // (real evidence) either way. Every project has one or the other, and
+    // the one video cover has a poster frame - a still is what a card wants.
+    const rackMedia =
+      project.coverArt ??
+      (project.cover?.kind === "video"
+        ? { src: project.cover.poster ?? "", alt: project.cover.alt }
+        : project.cover);
+
+    return {
+      src: rackMedia?.src ?? "",
+      alt: rackMedia?.alt ?? project.title,
+      title: project.title,
+      subtitle: project.tagline,
+      href: `/projects/${project.slug}`,
+      // Two covers are logos or diagrams that must not be cropped square.
+      fit: rackMedia?.fit === "contain" ? "contain" : "cover",
+      meta: [
+        { label: "Year", value: project.year },
+        { label: "Stack", value: project.tags.slice(0, 2).join(", ") },
+        ...(project.status
+          ? [{ label: "Status", value: project.status }]
+          : []),
+      ],
+    };
+  });
 
   return (
     <CoverflowCarousel

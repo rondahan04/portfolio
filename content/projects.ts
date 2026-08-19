@@ -66,6 +66,14 @@ export type Diagram = {
   }[];
 };
 
+/**
+ * Optional decorative cover art for the home-page coverflow rack only.
+ * Stylized, not a screenshot of the running app - used because `cover`
+ * carries real evidence (a screenshot, logo or footage) and must stay
+ * that way on the project page. Never rendered anywhere but the rack.
+ */
+export type CoverArt = Media;
+
 export type Project = {
   slug: string;
   title: string;
@@ -96,6 +104,8 @@ export type Project = {
    */
   structure?: { path: string; note: string; group?: string }[];
   cover?: Media;
+  /** See `CoverArt` - decorative, home-page rack only. */
+  coverArt?: CoverArt;
   media?: Media[];
   links?: Link[];
   /**
@@ -264,6 +274,11 @@ export const projects: Project[] = [
       alt: "Training run: fitness and best-floor curves climbing on the left, the AI playing the game on the right",
     },
 
+    coverArt: {
+      src: "/projects/icytower-cover-art.webp",
+      alt: "Stylized cover art: a pixel-art ICYTOWER title over an in-game scoreboard and the climbing character",
+    },
+
     media: [
       {
         kind: "video",
@@ -413,6 +428,11 @@ export const projects: Project[] = [
       alt: "ScrapeGoat logo",
       fit: "contain",
       transparent: true,
+    },
+
+    coverArt: {
+      src: "/projects/scrapegoat-cover-art.webp",
+      alt: "Stylized cover art: a sci-fi 'SCRAPER' UI mockup with Amazon, Best Buy and cart icons over a scraped results table",
     },
 
     /* Captured from a real local run against the live retailers, not mocked.
@@ -726,6 +746,11 @@ export const projects: Project[] = [
     cover: {
       src: "/projects/tt-annotated-97.webp",
       alt: "Annotated match footage: pose skeletons on both players, and a speed-coloured ball trail across the table",
+    },
+
+    coverArt: {
+      src: "/projects/tabletennis-cover-art.webp",
+      alt: "Stylized cover art: a 'TABLE TENNIS ANALYZER' UI mockup with tracking and stats panels over a court diagram",
     },
 
     media: [
