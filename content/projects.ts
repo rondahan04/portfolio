@@ -593,6 +593,13 @@ export const projects: Project[] = [
       alt: "A monstera with damaged, yellowing leaves, the kind of photo the app diagnoses",
     },
 
+    coverArt: {
+      src: "/projects/plantai-logo.webp",
+      alt: "PlantAI app icon: a white monstera leaf on a teal rounded-square background",
+      fit: "contain",
+      transparent: true,
+    },
+
     /* A recorded proof of concept, not a shipped product - PlantAI is the one
        project here still marked Work in progress, and the caption says so
        rather than letting a smooth video imply otherwise. Cropped from a
