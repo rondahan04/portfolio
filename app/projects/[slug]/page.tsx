@@ -6,6 +6,7 @@ import { ProjectMedia } from "@/components/project-media";
 import { GitHubMark } from "@/components/github-mark";
 import { FlowDiagram } from "@/components/flow-diagram";
 import { GameEmbed } from "@/components/game-embed";
+import { ProjectJsonLd } from "@/components/json-ld";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -24,6 +25,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: project.title,
     description: project.summary,
+    // Without this every project page inherits the layout's canonical "/",
+    // which tells a crawler the five pages are all the home page.
+    alternates: {
+      canonical: `/projects/${project.slug}`,
+      types: { "text/markdown": `/md/projects/${project.slug}` },
+    },
     openGraph: {
       type: "article",
       title: project.title,
@@ -43,6 +50,7 @@ export default async function ProjectPage({ params }: Props) {
 
   return (
     <article>
+      <ProjectJsonLd project={project} />
       {/* ── Header ─────────────────────────────────────────── */}
       <header
         data-accent

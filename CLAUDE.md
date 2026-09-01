@@ -441,6 +441,54 @@ arrow buttons one card per click.
 
 ---
 
+## ✅ 26. Agent readiness (Is Agentic audit, 73/100) — DONE (2026-09-01, session 13)
+
+Five of six findings closed in code; the sixth is off-site.
+
+- **Markdown content negotiation** — `proxy.ts` rewrites `Accept: text/markdown`
+  to `/md/<path>`, rendered by `app/md/[[...path]]/route.ts` from `content/`.
+  `text/markdown; charset=utf-8` + `Vary: Accept, Accept-Encoding`. **`*/*`
+  deliberately still gets HTML** — curl, uptime checks and link unfurlers all
+  send it, and Markdown would strip the OG tags they came for. `406` only when
+  the header rules out every representation.
+- **`Vary: Accept` on prerendered HTML is the one loose end.** Set in
+  `next.config.ts`; survives on route handlers and on the negotiated Markdown
+  response (the one the audit measures), but `next start` replays a prerendered
+  page's stored headers over it. Expected to hold on Vercel, where config
+  headers apply at the edge. **Re-verify after deploy:**
+  `npm run verify:agents -- https://www.rondahan.com`.
+- **404** — `app/not-found.tsx` lists every real page, links /llms.txt,
+  /sitemap.xml and /md, and the Markdown variant returns the same list as a
+  Markdown body at a real 404.
+- **`/llms.txt`** — llmstxt.org shape, with the "When to use this site" section
+  the audit wanted. Generated from `content/`, so a new project needs no edit.
+- **JSON-LD** — `components/json-ld.tsx`: `Person` + `WebSite` + `ProfilePage`
+  on the home page, `SoftwareSourceCode` per project. Fixed alongside it: every
+  project page was inheriting the layout's `canonical: "/"`.
+- **`/privacy`** — a real page (2,242 chars of prose), copy in
+  `lib/agent-content.ts` so page and Markdown cannot drift. In the footer and
+  the sitemap. About/Contact already passed as anchor redirects.
+
+Verify: `npm test` (15) and `npm run verify:agents` against a production build
+(71 checks). Do not weaken the negotiation to answer `*/*` with Markdown.
+
+## ⬜ 27. Brand-name search does not surface the domain (open since 2026-09-01)
+A search for "Ron Dahan" returns 9 results and rondahan.com is not among them.
+Everything on-site that helps is done (TODO 26: `Person` JSON-LD with `sameAs`
+to GitHub and LinkedIn, per-page canonicals, consistent naming). What is left
+needs the user's accounts and is not a code change:
+
+- Verify the domain in **Google Search Console** and submit `/sitemap.xml`
+  (needs a verification token — a `<meta name="google-site-verification">` can
+  be added to `app/layout.tsx` metadata once there is one).
+- Link **back** to www.rondahan.com from the GitHub profile README and the
+  LinkedIn profile's Website field. `sameAs` claims the association from this
+  side only; the reciprocal link is what search engines weigh.
+- Keep the name spelled identically everywhere (site, CV, GitHub, LinkedIn).
+
+"Ron Dahan" is a common name, so expect this to take indexing time even once
+the above is done.
+
 ## ⬜ 24. Rotate the API keys pasted into chat (open since session 8b)
 Four live API keys were pasted into Claude transcripts across sessions 8b-10
 while standing ScrapeGoat up. **They have never been rotated.**

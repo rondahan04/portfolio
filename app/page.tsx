@@ -5,10 +5,22 @@ import { Hero } from "@/components/hero";
 import { Reveal } from "@/components/reveal";
 import { GitHubStats } from "@/components/github-stats";
 import { WhatsAppButton } from "@/components/whatsapp-button";
+import { SiteJsonLd } from "@/components/json-ld";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  alternates: {
+    canonical: "/",
+    // Advertises the negotiated Markdown variant of this page, so a client
+    // that does not send Accept: text/markdown can still find it.
+    types: { "text/markdown": "/md" },
+  },
+};
 
 export default function Home() {
   return (
     <>
+      <SiteJsonLd />
       <Hero />
 
       {/* ── Work ───────────────────────────────────────────── */}
