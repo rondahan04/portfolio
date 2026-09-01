@@ -1,6 +1,30 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  async headers() {
+    return [
+      {
+        // Every page URL can answer as HTML or as Markdown depending on the
+        // request's Accept header (see proxy.ts), so caches must key on it.
+        // Set here rather than in the proxy: the framework rewrites the Vary
+        // it sets on a rendered page, which drops anything the proxy added.
+        // A second Vary header is valid HTTP - the field values combine.
+        //
+        // Excludes framework assets, which have nothing to negotiate.
+        //
+        // Caveat found while verifying this: `next start` replays a
+        // prerendered page's stored headers over the top of these, so the
+        // header survives on route handlers (/llms.txt, /md/*, /sitemap.xml)
+        // but not on prerendered HTML pages locally. Re-check the HTML
+        // variant on the deployed site, where the header is applied at the
+        // edge. The negotiated Markdown response - the one an agent actually
+        // receives - carries Vary from the route handler either way.
+        source: "/((?!_next/).*)",
+        headers: [{ key: "Vary", value: "Accept" }],
+      },
+    ];
+  },
+
   async redirects() {
     return [
       // The raw game frame under /games/ is an iframe payload, not a page: no
