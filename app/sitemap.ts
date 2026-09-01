@@ -12,5 +12,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly" as const,
       priority: 0.8,
     })),
+    // A trust-anchor page rather than a piece of the portfolio, so it is
+    // listed but ranked below the work.
+    {
+      url: `${site.url}/privacy`,
+      lastModified,
+      changeFrequency: "yearly" as const,
+      priority: 0.3,
+    },
   ];
 }

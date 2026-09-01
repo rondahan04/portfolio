@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { site } from "@/content/site";
 
 export function SiteFooter() {
@@ -35,6 +36,15 @@ export function SiteFooter() {
           >
             linkedin/{site.linkedinHandle}
           </a>
+          {/* A privacy page nobody links to is a page nobody - person or
+              crawler - finds. This is the one place on every page it can sit
+              without competing with the work. */}
+          <Link
+            href="/privacy"
+            className="-my-3 flex min-h-11 items-center py-3 font-mono text-xs text-muted transition-colors hover:text-foreground"
+          >
+            privacy
+          </Link>
         </div>
       </div>
     </footer>
