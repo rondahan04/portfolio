@@ -508,76 +508,90 @@ export const projects: Project[] = [
     slug: "plantai",
     title: "PlantAI",
     accent: { dark: "#74d68a", light: "#12703a" },
-    tagline: "Photograph a sick houseplant, get a species ID, a diagnosis, and what to do about it",
+    tagline: "Photograph a houseplant, get a diagnosis, then find the fix in a real nursery",
     summary:
-      "A React Native app that chains two vision models, one to identify the plant and one to diagnose it, then returns a treatment plan.",
+      "An iOS and Android app on Expo in front of a gated Node API: one photo returns the species, a health read and a care plan, and a live search prices the treatment at real Israeli nurseries.",
     year: "2026",
-    status: "Work in progress",
-    tags: ["React Native", "Expo", "TypeScript", "LLM pipelines"],
+    tags: ["React Native", "Expo", "Node API", "Supabase"],
 
-    what: "Photograph a sick houseplant and PlantAI identifies the species, works out what is wrong with it, and writes a treatment plan. A second pipeline finds nearby nurseries and what they actually stock, so the diagnosis leads somewhere. It is a React Native app on Expo; the nursery pipeline runs standalone but is not wired into the app yet.",
+    what: "Photograph a houseplant and PlantAI names the species, reads how it is doing, and writes a care plan for the pot it is actually growing in. Every plant lands in a library that follows the account rather than the handset, with watering reminders, one calendar for water, food, repotting and new leaves, and a photo journal. When a plant needs something you do not own - a fertiliser, an insecticidal soap, the plant itself - the app searches real Israeli nurseries for it and compares what they charge.",
 
     architecture: [
       {
-        title: "Get the photo off the device",
-        text: "React Native's WinterCG FormData rejects the blob shapes most upload examples assume. Images stream as expo-file-system File blobs instead.",
+        title: "One photo, one gated API",
+        text: "The photo is resized on the device and posted to a Node API that holds every provider key. Requests carry a shared header and are metered - a per-minute limit per IP and a daily cap for the whole service - so the app ships with no AI or scraping key of its own.",
       },
       {
-        title: "Identify the species",
-        text: "PlantNet handles identification, since a purpose-built model beats a general one here. A 404 means the photo is not a plant, which is caught explicitly and surfaced as that rather than as a generic failure.",
+        title: "Identify with a specialist first",
+        text: "PlantNet returns ten candidates and their scores are summed per genus, which is the level the care advice is actually written at. A 404 or an empty result means the photo is not a plant: the API answers 422 and the app says so, rather than diagnosing a coffee mug.",
       },
       {
-        title: "Diagnose from the species",
-        text: "The identified species becomes context for a second call to Claude or GPT, which writes the diagnosis and the treatment steps. Splitting the chain means the diagnosis model knows what it is looking at.",
+        title: "Ask the general model only when the specialist is unsure",
+        text: "GPT is called when PlantNet fails, scores under 40, or knows the genus but not the species - and its answer is only taken above 70. Most photos never reach it.",
       },
       {
-        title: "Find nearby nurseries",
-        text: "Google Places text search produces candidate businesses near the user.",
+        title: "Say how sure it is",
+        text: "Confidence resolves to a tier - high, moderate, low, or genus-only - and the screen shows it. A 47% match opens with 'we are not certain of the species' and a retake button, because everything below that line assumes the identification was right.",
       },
       {
-        title: "Fingerprint each site",
-        text: "Each nursery site is classified as Shopify, WooCommerce, Wix or unknown, because each needs different handling. Results cache to disk so a site is only fingerprinted once.",
+        title: "Diagnose, then write the plan for the pot",
+        text: "The same model reads the photo for health and produces the issues and treatments. The care plan is per genus and per growing medium, so potting mix, aroid mix, LECA and pon each get their own watering and feeding advice, cached per genus.",
       },
       {
-        title: "Scrape, extract, then verify",
-        text: "Firecrawl first with Tavily as a fallback, narrowed to a price-focused excerpt, then a model pulls structured JSON and a second critic pass checks it before it is trusted.",
+        title: "The library is the account",
+        text: "Supabase holds the account, the plants, their logs and their photos in a private bucket. Photos are mirrored to disk on the device, so a cold start paints the library instantly instead of waiting on the network.",
       },
       {
-        title: "One core, four consumers",
-        text: "A dependency-injection seam lets the mobile app, an offline dataset builder, a dashboard and a small HTTP server all sit on the same core.",
+        title: "The nursery search is a job, not a request",
+        text: "Reading real shops takes far longer than an HTTP request should, so the API answers with a job id and the app polls it - 1.5 seconds, backing off to 5. Identical searches merge into one job, and a cached search returns without spending the daily cap.",
+      },
+      {
+        title: "Read the shop, not the search engine",
+        text: "Each nursery site is fingerprinted as Shopify, WooCommerce, Wix, VirtueMart or unknown, then read through its own storefront API where it has one, and through Firecrawl, Tavily or its sitemap where it does not. A model plans the query, extracts the prices and verifies them; a shop that cannot be read says 'could not check this shop' instead of guessing.",
       },
     ],
 
     diagram: {
       caption:
-        "Two chains. The diagnosis chain is fast enough to sit in front of a user; the nursery chain takes 30 to 60 seconds, which is why it is not wired into the app yet.",
+        "Two chains behind one app. The diagnosis chain answers in seconds and sits in front of the user; the nursery chain reads live shops, which is why it is a job with a cache in front of it.",
       rows: [
-        { nodes: [{ label: "Photo", note: "expo-file-system blob" }] },
-        { edge: "identify", nodes: [{ label: "PlantNet", note: "404 = not a plant" }] },
+        { nodes: [{ label: "Photo", note: "resized on the device" }] },
         {
-          edge: "species as context",
-          nodes: [{ label: "Claude / GPT", note: "diagnosis + treatment" }],
+          edge: "POST /api/diagnose",
+          nodes: [{ label: "Node API", note: "gated, keys live here" }],
         },
+        {
+          edge: "identify",
+          nodes: [
+            { label: "PlantNet", note: "ten candidates, summed per genus" },
+            { label: "GPT", note: "only when PlantNet is unsure", dim: true },
+          ],
+        },
+        {
+          edge: "health + plan",
+          nodes: [{ label: "GPT", note: "per genus, per growing medium" }],
+        },
+        { edge: "save", nodes: [{ label: "Supabase", note: "account, plants, photos" }] },
         {
           edge: "separately, to act on it",
           nodes: [{ label: "Google Places", note: "nurseries nearby" }],
         },
         {
-          edge: "classify each site",
-          nodes: [{ label: "Platform fingerprint", note: "shopify / woo / wix, cached" }],
+          edge: "fingerprint each shop",
+          nodes: [{ label: "Shopify / Woo / Wix", note: "storefront API where there is one" }],
         },
         {
-          edge: "scrape",
+          edge: "otherwise",
           nodes: [
             { label: "Firecrawl" },
-            { label: "Tavily", note: "only if Firecrawl fails", dim: true },
+            { label: "Tavily", note: "and the sitemap, as fallbacks", dim: true },
           ],
         },
         {
           edge: "extract, then check",
           nodes: [
             { label: "GPT to JSON" },
-            { label: "Critic pass", note: "catches invented prices" },
+            { label: "Verify pass", note: "or it reports it could not check" },
           ],
         },
       ],
@@ -585,40 +599,59 @@ export const projects: Project[] = [
 
     techNotes: [
       {
-        title: "Two specialised models beat one general one",
-        text: "Asking a single model to identify the species and diagnose the disease at once made both answers worse. Chaining them gives the second model a fact to work from.",
+        title: "A specialist model first, a general one only when it hesitates",
+        text: "PlantNet is built for this one job and beats a general model at it. Chaining them the other way round - general model first - made both answers worse, so GPT is the fallback rather than the front door, and its answer is only trusted above a threshold.",
       },
       {
-        title: "The critic pass exists because extraction hallucinated",
-        text: "Single-pass JSON extraction invented prices often enough that a verification step was not optional.",
+        title: "Uncertainty is a screen, not a log line",
+        text: "A wrong species makes every sentence after it wrong, so the confidence tier is rendered: the percentage, a plain warning, and a retake button. Hiding a 47% match behind a confident-looking headline would be the most damaging thing this app could do.",
       },
       {
-        title: "The DI seam is what makes it testable",
-        text: "Because the core takes its dependencies rather than importing them, it can be exercised without network access. This is the one project here with a real unit test suite.",
+        title: "No provider key reaches the phone",
+        text: "The app talks to one API and nothing else, so the keys for PlantNet, OpenAI, Places, Firecrawl and Tavily exist only on the server. The gate can run in log mode first, which matters because enforcing before the shipped builds carry the header locks every install out of its own API.",
       },
       {
-        title: "Failure paths matter more than expected",
-        text: "Users photograph the wrong thing constantly, so the not-a-plant case is a designed path rather than an error state.",
+        title: "The scraper is graded, not trusted",
+        text: "Retrieval and price extraction are scored offline against captured pages and hand-written labels, never against the scraper's own output. The set that matters most is the quiet one - 133 pages where the right answer is 'this shop does not have it' and a false positive would put a wrong price in front of someone.",
+      },
+      {
+        title: "Hebrew is a build, not a translation layer",
+        text: "Every string lives in one of two copy files, the layout is really right-to-left rather than a mirrored English one, and an existing diagnosis is translated by the API on demand rather than being re-generated in the other language.",
+      },
+      {
+        title: "Dead code fails the build",
+        text: "Unused imports, locals and parameters are type errors, and both projects - the app and the server - are typechecked. CI runs the typecheck, both test suites and a Docker build on every pull request with no secrets at all, so a fork's PR runs the whole thing.",
       },
     ],
 
     metrics: [
-      { value: "2", label: "chained vision models" },
-      { value: "5", label: "external APIs orchestrated" },
-      { value: "4", label: "surfaces sharing one core" },
+      { value: "1,279", label: "automated tests, run on every push" },
+      { value: "60", label: "pull requests merged into main" },
+      { value: "5", label: "external providers, all behind one gated API" },
     ],
 
     structure: [
-      { path: "App.tsx", note: "Expo entry: navigation stack, fonts, theme" },
-      { path: "src/", note: "Screens, camera diagnosis, nursery service clients" },
-      { path: "scraper/", note: "Places discovery, then scrape and extract stock" },
-      { path: "server/", note: "Node API serving the nearby nursery search" },
-      { path: "dashboard/", note: "Local dashboard for testing scraper queries" },
-      { path: "scripts/", note: "Offline job rebuilding the nursery dataset" },
-      { path: "design-system/", note: "Tokens and layout rules for every screen" },
+      { path: "App.tsx", note: "Expo entry and the navigation stack" },
+      { path: "src/screens/", note: "scan, diagnosis, plants, nurseries, account" },
+      { path: "src/lib/", note: "pure logic, a test beside every module" },
+      { path: "src/services/", note: "the stateful edges: plants, auth, media" },
+      { path: "server/", note: "the API: diagnose, care plans, gate, jobs" },
+      { path: "scraper/", note: "nursery search: fingerprint, retrieve, price" },
+      { path: "scripts/", note: "offline scoring against labelled fixtures" },
+      { path: "supabase/migrations/", note: "schema applied to the live project" },
+      { path: "docs/api-site/", note: "the published API documentation site" },
     ],
 
-    links: [{ label: "Repo", href: `${GH}/PlantAI` }],
+    links: [
+      { label: "Repo", href: `${GH}/PlantAI` },
+      { label: "API docs", href: "https://plantai-api-docs.vercel.app", kind: "site" },
+    ],
+
+    demo: {
+      href: "https://drive.google.com/file/d/1mQvBtNVn33gXgSLgAVYQskQHPVO87My5/view?usp=sharing",
+      label: "Watch the full walkthrough",
+      note: "9 minutes, screen recorded - Google Drive",
+    },
 
     cover: {
       src: "/projects/plantai-sick-plant.webp",
@@ -632,21 +665,106 @@ export const projects: Project[] = [
       transparent: true,
     },
 
-    /* A recorded proof of concept, not a shipped product - PlantAI is the one
-       project here still marked Work in progress, and the caption says so
-       rather than letting a smooth video imply otherwise. Cropped from a
-       screen recording of the simulator; the nursery screens at the end are
-       reading the static nurseries.json described in `honestly`, not the live
-       pipeline. */
+    /* Captured on an iPhone 17 Pro simulator against the live API, signed in
+       to my own account - the plants, prices and shop names are real. Each
+       screen exists twice because the app follows the device appearance; the
+       page shows whichever matches the site's theme. */
+    showcase: [
+      {
+        light: "/projects/plantai/diagnosis-light.webp",
+        dark: "/projects/plantai/diagnosis-dark.webp",
+        label: "Diagnose",
+        note: "What it is, how it is doing, and what it found wrong.",
+        alt: "A diagnosis screen: a photo of an Anthurium clarinervium with yellowing leaves, a 'moderate decline' badge, the species name, and a list of the issues the model found",
+      },
+      {
+        light: "/projects/plantai/care-light.webp",
+        dark: "/projects/plantai/care-dark.webp",
+        label: "Care",
+        note: "A schedule per plant, written for the medium it grows in.",
+        alt: "A care schedule screen: watering every four to seven days with advice for a chunky aroid mix, feeding every ten days, and repotting every eighteen months",
+      },
+      {
+        light: "/projects/plantai/deliver-light.webp",
+        dark: "/projects/plantai/deliver-dark.webp",
+        label: "Find",
+        note: "Live prices from Israeli nurseries that deliver.",
+        alt: "Nursery results for Monstera Deliciosa: a shop logo, an in-stock badge, a price in shekels, two size options and an order button",
+      },
+    ],
+
+    tour: [
+      {
+        light: "/projects/plantai/home-light.webp",
+        dark: "/projects/plantai/home-dark.webp",
+        label: "Today",
+        note: "The greeting, the garden at a glance, and what is due.",
+        alt: "The home screen: a greeting, a card reading 'keep your plants thriving today' with a diagnose button, a photo of the user's plants, and upcoming tasks",
+      },
+      {
+        light: "/projects/plantai/portfolio-light.webp",
+        dark: "/projects/plantai/portfolio-dark.webp",
+        label: "Library",
+        note: "Every plant, what it needs this week, and bulk actions.",
+        alt: "The plant library: thirteen plants, a 'due this week' list of four waterings, buttons to diagnose all or water all, and filter chips",
+      },
+      {
+        light: "/projects/plantai/treatment-light.webp",
+        dark: "/projects/plantai/treatment-dark.webp",
+        label: "Treatment",
+        note: "Each step, and a shortcut to buy what it needs.",
+        alt: "A treatment plan: three steps with advice, each with a button to find the product it needs at a nearby nursery, above a growing-medium picker",
+      },
+      {
+        light: "/projects/plantai/calendar-light.webp",
+        dark: "/projects/plantai/calendar-dark.webp",
+        label: "History",
+        note: "Water, food, repotting, leaves and photos on one calendar.",
+        alt: "A watering history screen: ten waterings logged, filter chips per kind of event, a September calendar with five marked days, and a list of recent entries",
+      },
+      {
+        light: "/projects/plantai/pickup-light.webp",
+        dark: "/projects/plantai/pickup-dark.webp",
+        label: "Pick up",
+        note: "Nurseries nearby, with distance, hours and stock.",
+        alt: "A nursery card in the pick-up tab: a Hebrew shop name, a price, a rating out of five, the address, opening hours, and call, directions and visit buttons",
+      },
+      {
+        light: "/projects/plantai/map-light.webp",
+        dark: "/projects/plantai/map-dark.webp",
+        label: "Map",
+        note: "The same results as pins, around where you are.",
+        alt: "The same nursery results shown as pins on a map of the Tel Aviv area",
+      },
+      {
+        light: "/projects/plantai/hebrew-home-light.webp",
+        dark: "/projects/plantai/hebrew-home-dark.webp",
+        label: "עברית",
+        note: "The Hebrew build is genuinely right-to-left.",
+        alt: "The home screen in Hebrew: the greeting, the garden card and the tab bar all mirrored to a right-to-left layout",
+      },
+      {
+        light: "/projects/plantai/hebrew-diagnosis-light.webp",
+        dark: "/projects/plantai/hebrew-diagnosis-dark.webp",
+        label: "Translated",
+        note: "The same diagnosis, translated by the API on demand.",
+        alt: "The same Anthurium diagnosis in Hebrew: the assessment, the issues found and the treatment plan, all in right-to-left Hebrew",
+      },
+    ],
+
+    /* Cut from a 9-minute walkthrough recorded on 2026-09-22 against the live
+       API. Three real moments, no speed-up: the wait for the analysis is the
+       actual wait, and the nursery results are the live search, not a fixture.
+       The caption carries the two things the footage would otherwise oversell. */
     media: [
       {
         kind: "video",
-        src: "/video/plantai-poc.mp4",
-        poster: "/video/plantai-poc-poster.webp",
+        src: "/video/plantai-demo.mp4",
+        poster: "/video/plantai-demo-poster.webp",
         portrait: true,
-        alt: "Screen recording of the PlantAI app: a photo of a damaged monstera is analysed, then a diagnosis screen names the species, lists the symptoms it found, and gives a treatment plan, followed by a list of nearby nurseries",
+        alt: "Screen recording of PlantAI: a photo is picked and analysed, a diagnosis names the species with a confidence score, and a nursery search returns Israeli shops with prices in shekels",
         caption:
-          "The proof of concept, end to end and in real time: photo in, roughly eight seconds of analysis, then a species ID, the symptoms it found, and a treatment plan. Two things worth reading honestly - the confidence score on this run is 48%, and the nursery screens at the end are the static nurseries.json, not the live scraping pipeline. This is a recorded POC of work in progress, not a shipped app.",
+          "Seventy-three seconds from a real run, at real speed: a photo goes in, the analysis takes about twelve seconds, and the diagnosis comes back - opening, as it happens, on a 47% species match and the warning that goes with it. Then the nursery search, live against the shops: prices from the ones that deliver, then the ones you can drive to. Nothing here is a fixture, and the full nine-minute walkthrough is linked at the top of this page.",
       },
     ],
 
@@ -654,22 +772,25 @@ export const projects: Project[] = [
       {
         label: "Mobile",
         items: [
-          "React Native 0.85",
           "Expo SDK 56",
+          "React Native 0.85",
           "React Navigation",
           "Reanimated",
+          "expo-sqlite",
           "react-native-maps",
         ],
       },
-      { label: "Backend", items: ["Node.js", "TypeScript"] },
+      { label: "API", items: ["Node 26", "TypeScript", "Docker", "Render"] },
+      { label: "Data", items: ["Supabase Postgres", "Auth", "Storage"] },
       {
-        label: "AI & data",
-        items: ["PlantNet", "Anthropic Claude", "OpenAI", "Firecrawl", "Tavily", "Google Places"],
+        label: "AI & search",
+        items: ["PlantNet", "OpenAI", "Google Places", "Firecrawl", "Tavily"],
       },
+      { label: "Quality", items: ["GitHub Actions", "node:test", "Jest", "RNTL"] },
     ],
 
     honestly:
-      "The app currently ships a static nurseries.json, so the distances and photos you see in it are placeholder data. The live pipeline works standalone but takes 30 to 60 seconds, which is too slow to sit in front of a user without a rethink. Wiring it in properly is the next piece of work.",
+      "It is a proof of concept, not a product. It runs from Expo builds on my own phone and on the simulator, it is on neither store, and it has never had a user besides me. A diagnosis is a model reading one photo: the app shows how sure it is and says when it is not, but it can still be confidently wrong, and every treatment below that line assumes the species was right. The nursery search is the weakest part - reading live shops takes 30 to 90 seconds, some shops refuse the server's datacentre address and answer only from a home connection, so a shop that works when I test locally can fail in production. And the growth journal is still device-only: the plants, their photos and their logs follow the account, the journal does not.",
   },
   // ──────────────────────────────────────────────────────────────
   {
