@@ -109,6 +109,8 @@ const stepList = (steps: Project["architecture"]) =>
     .join("\n");
 
 export function projectMarkdown(project: Project): string {
+  const screens = [...(project.showcase ?? []), ...(project.tour ?? [])];
+
   return doc([
     `# ${project.title}`,
     `> ${project.tagline}`,
@@ -159,6 +161,11 @@ export function projectMarkdown(project: Project): string {
           "",
           ...project.structure.map((s) => `- \`${s.path}\` - ${s.note}`),
         ].join("\n")
+      : null,
+    /* A reader that cannot see the screenshots still learns which screens
+       exist, which is most of what they carry. */
+    screens.length
+      ? ["## Screens", "", ...screens.map((s) => `- **${s.label}** - ${s.note}`)].join("\n")
       : null,
     ["## Honestly", "", project.honestly].join("\n"),
     machineReadableFooter(),

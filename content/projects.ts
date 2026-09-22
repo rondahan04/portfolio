@@ -1,6 +1,11 @@
 export type Link = {
   label: string;
   href: string;
+  /**
+   * Which mark to render beside it. Defaults to the GitHub one, because every
+   * link here was a repo until PlantAI gained a published docs site.
+   */
+  kind?: "repo" | "site";
 };
 
 const GH = "https://github.com/rondahan04";
@@ -37,6 +42,26 @@ export type Media = {
    * capped by height instead.
    */
   portrait?: boolean;
+};
+
+/**
+ * One screen of a phone app, captured in both of the app's own themes.
+ *
+ * Two files rather than one because the app follows the device appearance,
+ * and the page shows whichever matches the site's theme toggle - a light
+ * screenshot on a dark page reads as a hole punched in it.
+ */
+export type Screen = {
+  /** Screenshot with the app in its light theme. */
+  light: string;
+  /** The same screen, app in dark. */
+  dark: string;
+  /** One to three words, shown under the phone. */
+  label: string;
+  /** One line: what this screen is. */
+  note: string;
+  /** Shared by both files - they are the same screen. */
+  alt: string;
 };
 
 /**
@@ -106,6 +131,13 @@ export type Project = {
   cover?: Media;
   /** See `CoverArt` - decorative, home-page rack only. */
   coverArt?: CoverArt;
+  /**
+   * Up to three screens, framed as handsets directly under the page header.
+   * For an app, this answers "what is it" before the first paragraph does.
+   */
+  showcase?: Screen[];
+  /** The rest of the screens, in a scrolling strip further down the page. */
+  tour?: Screen[];
   media?: Media[];
   links?: Link[];
   /**

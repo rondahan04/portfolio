@@ -142,7 +142,13 @@ export function ProjectCard({ project, index }: { project: Project; index: numbe
                     // size this link was 20px tall, which is a miss-tap.
                     className="relative z-10 -my-3 inline-flex min-h-11 items-center gap-1.5 py-3 text-sm text-muted transition-colors hover:text-foreground"
                   >
-                    <GitHubMark className="h-3.5 w-3.5" />
+                    {link.kind === "site" ? (
+                      <span aria-hidden="true" className="font-mono text-[0.7rem]">
+                        ↗
+                      </span>
+                    ) : (
+                      <GitHubMark className="h-3.5 w-3.5" />
+                    )}
                     {link.label}
                     <span className="sr-only"> (opens in a new tab)</span>
                   </a>

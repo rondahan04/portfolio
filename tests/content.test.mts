@@ -45,6 +45,24 @@ test("every referenced public asset exists on disk", () => {
         }
       }
     }
+    // Both variants: the dark one is only shown under a theme the build never
+    // renders, so a missing file there would ship unnoticed.
+    for (const s of [...(p.showcase ?? []), ...(p.tour ?? [])]) {
+      for (const asset of [s.light, s.dark]) {
+        assert.ok(isPublicPath(asset), `${p.slug}: screen is not a public path → ${asset}`);
+        assert.ok(existsSync(publicPath(asset)), `${p.slug}: screen missing → ${asset}`);
+      }
+      assert.ok(s.label.trim() && s.note.trim() && s.alt.trim(), `${p.slug}: screen missing copy`);
+    }
+  }
+});
+
+test("a showcase is at most three screens", () => {
+  for (const p of projects) {
+    assert.ok(
+      (p.showcase?.length ?? 0) <= 3,
+      `${p.slug}: showcase has ${p.showcase?.length} screens, the header fits three`,
+    );
   }
 });
 

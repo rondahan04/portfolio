@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getProject, projects } from "@/content/projects";
 import { ProjectMedia } from "@/components/project-media";
+import { ScreenShowcase } from "@/components/screen-showcase";
+import { ScreenTour } from "@/components/screen-tour";
 import { GitHubMark } from "@/components/github-mark";
 import { FlowDiagram } from "@/components/flow-diagram";
 import { GameEmbed } from "@/components/game-embed";
@@ -140,11 +142,25 @@ export default async function ProjectPage({ params }: Props) {
                   rel="noreferrer noopener"
                   className="inline-flex items-center gap-2 rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium text-foreground transition-colors hover:border-border-strong hover:bg-surface-2"
                 >
-                  <GitHubMark />
+                  {link.kind === "site" ? (
+                    <span aria-hidden="true" className="font-mono text-xs text-muted">
+                      ↗
+                    </span>
+                  ) : (
+                    <GitHubMark />
+                  )}
                   {link.label}
                   <span className="sr-only"> (opens in a new tab)</span>
                 </a>
               ))}
+            </div>
+          ) : null}
+
+          {/* Screens before prose. For an app, three phones answer "what is
+              this" faster than any paragraph on the page can. */}
+          {project.showcase && project.showcase.length > 0 ? (
+            <div className="mt-12">
+              <ScreenShowcase screens={project.showcase} />
             </div>
           ) : null}
         </div>
@@ -263,6 +279,21 @@ export default async function ProjectPage({ params }: Props) {
             ))}
           </dl>
         </section>
+
+        {/* The rest of the app. Sits after the stack because it answers a
+            different question from the showcase above: not "what is this",
+            but "how far does it actually go". */}
+        {project.tour && project.tour.length > 0 ? (
+          <section className="mt-16 border-t border-border pt-10">
+            <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">Inside the app</h2>
+            <p className="mt-3 max-w-prose leading-relaxed text-muted">
+              Captured on a phone against the live service. Scroll sideways for the rest.
+            </p>
+            <div className="mt-6">
+              <ScreenTour screens={project.tour} />
+            </div>
+          </section>
+        ) : null}
 
         {/* Media */}
         {project.media && project.media.length > 0 ? (
