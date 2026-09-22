@@ -36,8 +36,9 @@ is embedded directly so visitors can try the work, not just read about it.
 | `app/projects/[slug]/page.tsx` | Per-project page (renders `playHref`, links, media, diagram) |
 | `content/projects.ts` | Source of truth for all projects (slug, title, tagline, accent, steps, media, diagram) |
 | `content/site.ts` | Site-level copy/config |
-| `components/` | `project-card`, `project-media`, `flow-diagram`, `scroll-hero`, header/footer, etc. |
+| `components/` | `project-card`, `project-media`, `flow-diagram`, `phone-frame`, `screen-showcase`, `screen-tour`, header/footer, etc. |
 | `public/games/icy-tower/` | Playable build: `index.html`, `game.js`, `style.css`, `assets/` |
+| `public/projects/plantai/` | App screens, `<name>-light.webp` + `<name>-dark.webp` |
 
 ## Projects
 
@@ -58,6 +59,10 @@ is embedded directly so visitors can try the work, not just read about it.
   describing it.
 - Media: transparent logos skip the Next image optimizer (webp already
   hand-optimized) to keep alpha; videos autoplay muted via IntersectionObserver.
+- App screens ship as a light/dark pair and follow the site's own toggle
+  (`dark:` → `:root[data-theme="dark"]`), so the phone never glows white on a
+  dark page. Both files are fetched when a screen is in view — a hidden image
+  is still loaded — which is why they are 620px wide and lazy.
 
 ---
 
@@ -337,6 +342,13 @@ Originally filed as "needs screenshots proving it runs." That framing was
 wrong and the user corrected it: a WIP project should not be dressed as a
 shipped one. Recorded POC, clearly labelled, is the honest version.
 
+**Superseded 2026-09-22 (session 14) — see TODO 28.** The app caught up with
+the framing: the August clip and its caption were describing software that no
+longer exists. Screens, a new clip and a rewritten entry replaced it, and the
+`Work in progress` badge came off **on the user's call**. The honesty rule did
+not change, only the facts under it — `honestly` still says proof of concept,
+no users but me, on neither store.
+
 ## ⬜ 23. ScrapeGoat imagery — revisit later (deferred 2026-08-10)
 The two screenshots shipped in `3bd20ed` are real and honest, but both are
 compromised in ways worth fixing when there's appetite. **User deferred this;
@@ -407,10 +419,11 @@ the site or in any README.
 ## ⬜ 21. Only 3 of 5 projects are clickable (was 1 of 5)
 Icy Tower plays inline via the embed, and ScrapeGoat's UI now has a live demo
 build on Vercel. Remaining: **Table Tennis**, **PlantAI**, **Automations**.
-PlantAI is deliberately not a candidate — it is WIP and carries a labelled POC
-video instead (TODO 20); dressing it as shipped is the failure TODO 22 warns
-about. Automations has no UI by nature. So Table Tennis is the only one left
-that could become clickable.
+PlantAI cannot be clickable — it is a phone app, not a page. As of session 14
+it carries the next best thing: eleven real screens, a 73-second cut of a live
+run, a link to the full walkthrough and one to its published API docs, which is
+itself a live URL. Automations has no UI by nature. So Table Tennis is the only
+one left that could become clickable.
 
 Original note follows.
 
@@ -471,6 +484,38 @@ Five of six findings closed in code; the sixth is off-site.
 
 Verify: `npm test` (15) and `npm run verify:agents` against a production build
 (71 checks). Do not weaken the negotiation to answer `*/*` with Markdown.
+
+## ✅ 28. PlantAI page rebuilt around the app's screens — DONE (2026-09-22, session 14)
+
+User asked for screenshots and "beautiful and classic". Three decisions were
+theirs: drop the `Work in progress` badge, replace the August clip and link the
+full walkthrough, and use a triptych-plus-strip layout rather than feature rows.
+
+- **New content model.** `Screen` (a light/dark pair + label, note, alt) with
+  `showcase` and `tour` on `Project`. `components/phone-frame.tsx`,
+  `screen-showcase.tsx`, `screen-tour.tsx` — all server components, no client
+  JS. Spec: `docs/superpowers/specs/2026-09-22-plantai-screens-design.md`.
+- **Eleven screens**, captured on the iPhone 17 Pro simulator (`B72BC265…`,
+  iOS 26.1) against the live API, 9:41 status bar, real account data, in both
+  app themes. The app follows the device appearance, so `xcrun simctl ui <udid>
+  appearance light|dark` gives the pair at one scroll position. **No screen
+  showing an email address was used** — the profile screen is off limits.
+- **73-second clip** cut from `~/Desktop/PlantAI - Video.mov` (2560×1080,
+  566s). The simulator moves mid-recording, so two crops:
+  `crop=382:832:1254:168` for 315-350s and `crop=382:832:1430:152` for
+  468-488s and 514-532s. Real speed, no speed-up.
+- **Every number was verified** before it went on the page: 1,279 tests, 60
+  merged PRs, five providers. Two claims from the user's own pitch PDF were
+  **left off** because the code contradicts them — the growth journal is
+  device-only (`growthStore.ts`), and the Android build embeds a Maps key
+  (`app.config.js`), so the page narrows the key claim to the AI and scraping
+  keys. Do not "restore" either claim from the PDF.
+- Old `plantai-poc.mp4` / poster deleted; nothing referenced them.
+
+**Re-verify after the next deploy:** the page is image-heavy for the first
+time (22 screens + a 1.9MB clip), so check the live page paints and that the
+theme toggle swaps the screenshots, then `npm run verify:agents --
+https://www.rondahan.com`.
 
 ## ⬜ 27. Brand-name search does not surface the domain (open since 2026-09-01)
 A search for "Ron Dahan" returns 9 results and rondahan.com is not among them.
