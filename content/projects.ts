@@ -766,6 +766,17 @@ export const projects: Project[] = [
         caption:
           "Seventy-three seconds from a real run, at real speed: a photo goes in, the analysis takes about twelve seconds, and the diagnosis comes back - opening, as it happens, on a 47% species match and the warning that goes with it. Then the nursery search, live against the shops: prices from the ones that deliver, then the ones you can drive to. Nothing here is a fixture, and the full nine-minute walkthrough is linked at the top of this page.",
       },
+      /* The Trello board at hand-in, cropped to the board itself. Not app
+         output - it is how the work was run - so the caption says that, and
+         says which of the visible cards did not ship, since the code is what
+         this page vouches for. */
+      {
+        src: "/projects/plantai/kanban-board.webp",
+        alt: "The PlantAI Trello board: a pinned legend column decoding the card codes, a Done column of 96 cards, and empty In Progress and Backlog columns",
+        fit: "contain",
+        caption:
+          "Not what the app produces - how it was built. Every idea, bug and fix went into the backlog first, coded by kind (A architecture, B build step, E enhancement, H hygiene), milestone and priority, and was pulled through one card at a time; 96 cards ended in Done, with verification and investigation as cards of their own. Done also holds work closed out rather than shipped: the two newest cards, a server-side species catalog and cloud sync for the growth journal, are not in the code - the catalog is still bundled in the app, and the journal stays on the phone.",
+      },
     ],
 
     stack: [
