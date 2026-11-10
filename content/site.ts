@@ -52,7 +52,8 @@ export const site = {
     degree: "B.Sc. Computer Science",
     school: "Reichman University",
     period: "10/2024 - expected 08/2027",
-    detail: "Algorithms (86), Operating Systems (93), Data Structures, OOP",
+    detail:
+      "GPA 85 · OOP in .NET & C# (98), Digital Systems / Nand2Tetris (95), Operating Systems (93)",
   },
   /**
    * Newest first. Two entries, both real: one current and technical, one that
@@ -65,7 +66,7 @@ export const site = {
       orgNote: "volunteer program",
       period: "03/2026 - present",
       detail:
-        "Computer vision pipeline using SIFT feature matching and CLIPSeg for automated image segmentation and shoreline detection, across a large-scale environmental research database. Wrapped the models in a GUI so research staff could run them without ML expertise.",
+        "Computer vision pipeline using SIFT feature matching and CLIPSeg for automated image segmentation and shoreline detection on an environmental research image database. Wrapped the models in a GUI so research institute staff could analyze images without machine learning knowledge.",
     },
     {
       role: "Team Commander & Operations Lead",
