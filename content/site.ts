@@ -56,8 +56,8 @@ export const site = {
       "GPA 85 · OOP in .NET & C# (98), Digital Systems / Nand2Tetris (95), Operating Systems (93)",
   },
   /**
-   * Newest first. Two entries, both real: one current and technical, one that
-   * predates the degree and carries responsibility rather than code.
+   * Newest first. Mirrors the CV's Experience section entry for entry - the
+   * IDF role came off both together (2026-11-10).
    */
   experience: [
     {
@@ -67,13 +67,6 @@ export const site = {
       period: "03/2026 - present",
       detail:
         "Computer vision pipeline using SIFT feature matching and CLIPSeg for automated image segmentation and shoreline detection on an environmental research image database. Wrapped the models in a GUI so research institute staff could analyze images without machine learning knowledge.",
-    },
-    {
-      role: "Team Commander & Operations Lead",
-      org: "IDF, Artillery Corps",
-      period: "11/2018 - 11/2021",
-      detail:
-        "Directed a team of 12 in high-pressure operational environments, owning daily operations and logistics. Built a Google Sheets tracking system for performance metrics and qualifications across 12+ soldiers.",
     },
   ],
   intro: [
