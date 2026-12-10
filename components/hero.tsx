@@ -51,8 +51,7 @@ export function Hero() {
             qualifies, and one screening for a full-time hire should not find
             out at the CV that it doesn't. */}
         <p className="mt-4 font-mono text-xs uppercase tracking-[0.18em] text-muted">
-          CS @ {site.education.school} · Graduating{" "}
-          {site.education.period.split("expected ")[1]} · {site.location}
+          CS @ {site.education.school} · {site.location}
         </p>
 
         <div className="mt-9 flex flex-wrap items-center gap-3">

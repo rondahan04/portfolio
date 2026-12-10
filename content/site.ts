@@ -45,13 +45,14 @@ export const site = {
     "I build systems that survive contact with the real world - flaky sites, noisy video, unreliable APIs.",
   /**
    * The facts a recruiter screens on and the site had nowhere to say: what
-   * this is, and when it ends. Dates match the CV exactly - a mismatch
-   * between the two is worse than either one alone.
+   * this is and when it started. Dates match the CV exactly - a mismatch
+   * between the two is worse than either one alone. No graduation date, on
+   * the user's call (2026-12-10); the CV does not give one either.
    */
   education: {
     degree: "B.Sc. Computer Science",
     school: "Reichman University",
-    period: "10/2024 - expected 08/2027",
+    period: "10/2024 - present",
     detail:
       "GPA 85 · OOP in .NET & C# (98), Digital Systems / Nand2Tetris (95), Operating Systems (93)",
   },
