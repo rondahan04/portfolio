@@ -27,12 +27,6 @@ export function SiteFooter() {
           >
             linkedin/{site.linkedinHandle}
           </a>
-          <Link
-            href="/developers"
-            className="-my-3 flex min-h-11 items-center py-3 text-xs text-muted transition-colors hover:text-accent"
-          >
-            Developers
-          </Link>
           {/* A privacy page nobody links to is a page nobody finds. */}
           <Link
             href="/privacy"

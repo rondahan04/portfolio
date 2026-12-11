@@ -37,7 +37,7 @@ async function get(path, accept) {
 const varyHas = (res, token) =>
   (res.headers.get("vary") ?? "").toLowerCase().includes(token.toLowerCase());
 
-const pages = ["/", "/privacy", "/developers", ...projects.map((p) => `/projects/${p.slug}`)];
+const pages = ["/", "/privacy", ...projects.map((p) => `/projects/${p.slug}`)];
 
 console.log(`Verifying ${base}\n`);
 

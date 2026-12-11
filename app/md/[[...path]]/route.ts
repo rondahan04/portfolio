@@ -1,6 +1,5 @@
 import { getProject } from "@/content/projects";
 import {
-  developersMarkdown,
   homeMarkdown,
   notFoundMarkdown,
   privacyMarkdown,
@@ -59,7 +58,6 @@ function render(segments: string[]): string | null {
   }
 
   if (segments.length === 1 && segments[0] === "privacy") return privacyMarkdown();
-  if (segments.length === 1 && segments[0] === "developers") return developersMarkdown();
 
   if (segments.length === 2 && segments[0] === "projects") {
     const project = getProject(segments[1]);

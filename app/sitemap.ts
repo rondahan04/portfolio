@@ -12,12 +12,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly" as const,
       priority: 0.8,
     })),
-    {
-      url: `${site.url}/developers`,
-      lastModified,
-      changeFrequency: "monthly" as const,
-      priority: 0.4,
-    },
     // A trust-anchor page rather than a piece of the portfolio, so it is
     // listed but ranked below the work.
     {

@@ -33,11 +33,6 @@ export const AGENT_ROUTES = [
     note: p.summary,
   })),
   {
-    path: "/developers",
-    title: "Developers",
-    note: "Every machine-readable surface of this site: llms.txt, Markdown, JSON-LD, WebMCP tools and the A2A agent.",
-  },
-  {
     path: "/privacy",
     title: "Privacy",
     note: "What this site stores, what it does not, and who it talks to.",
@@ -238,85 +233,6 @@ export function privacyMarkdown(): string {
   ]);
 }
 
-// ── Developers ────────────────────────────────────────────────────────
-
-const A2A_EXAMPLE = `curl -s ${abs("/api/a2a")} \\
-  -H 'Content-Type: application/json' \\
-  -d '{"jsonrpc":"2.0","id":1,"method":"SendMessage","params":{"message":{"messageId":"1","role":"ROLE_USER","parts":[{"text":"How does ScrapeGoat work?"}]}}}'`;
-
-/**
- * The developer page: what an agent or a script can read here, and how.
- * Data rather than JSX for the same reason as `privacy` - the page and its
- * Markdown variant render the same sections.
- */
-export const developers = {
-  title: "Developers",
-  intro:
-    "Everything on this site can be read by a program as easily as by a person. Nothing below needs a key, an account or a sign-up, and every surface returns the same content as the pages themselves - there is no separate data set to fall out of date.",
-  sections: [
-    {
-      heading: "Start here",
-      body: [
-        `${abs("/llms.txt")} is the index: who this is, when this site is the right source, and a link to every page. ${abs("/sitemap.xml")} lists every indexable URL, and ${abs("/robots.txt")} allows everything except /games/, which is an iframe payload rather than a page.`,
-      ],
-    },
-    {
-      heading: "Markdown",
-      body: [
-        "Every page URL also answers as Markdown. Send Accept: text/markdown to the normal URL, or fetch the same path under /md/ (/md is the home page). An unknown path returns a real 404 with a Markdown list of the pages that do exist.",
-      ],
-      code: `curl -H 'Accept: text/markdown' ${abs("/projects/scrapegoat")}`,
-    },
-    {
-      heading: "Structured data",
-      body: [
-        "The home page carries JSON-LD for a Person, the WebSite and a ProfilePage, with sameAs links to GitHub and LinkedIn. Each project page carries a SoftwareSourceCode node with its repository, stack and live demo where there is one.",
-      ],
-    },
-    {
-      heading: "WebMCP tools",
-      body: [
-        "In a browser that supports WebMCP, every page registers five tools on document.modelContext: list_pages, search_site, get_profile, get_project (by slug) and open_page. All but open_page are read-only, and all of them read this site's own Markdown pages.",
-      ],
-    },
-    {
-      heading: "A2A agent",
-      body: [
-        `An A2A v1.0 agent card is published at ${abs("/.well-known/agent-card.json")}. Its JSON-RPC endpoint, ${abs("/api/a2a")}, accepts SendMessage (and the older message/send) and answers with the Markdown page that best matches the question - a project if one is named, otherwise the profile. It is stateless: no tasks, no streaming, nothing stored.`,
-      ],
-      code: A2A_EXAMPLE,
-    },
-    {
-      heading: "Discovery",
-      body: [
-        `An Agentic Resource Discovery catalog at ${abs("/.well-known/ard.json")} points at the agent card, and every response carries an RFC 8288 Link header naming the sitemap, llms.txt and the catalog.`,
-      ],
-    },
-    {
-      heading: "Limits",
-      body: [
-        `This is a personal site on Vercel, not a service with an uptime promise. There is no rate limit, but please cache what you fetch. Questions or problems: ${site.email}.`,
-      ],
-    },
-  ],
-} as const;
-
-export function developersMarkdown(): string {
-  return doc([
-    `# ${developers.title}`,
-    developers.intro,
-    ...developers.sections.map((s) =>
-      [
-        `## ${s.heading}`,
-        "",
-        ...s.body,
-        ..."code" in s && s.code ? ["", "```sh", s.code, "```"] : [],
-      ].join("\n"),
-    ),
-    machineReadableFooter(),
-  ]);
-}
-
 // ── 404 ───────────────────────────────────────────────────────────────
 
 /**
@@ -391,7 +307,6 @@ export function llmsTxt(): string {
       site.cvHref ? `- [CV (PDF)](${abs(site.cvHref)}): the same facts, one page.` : null,
       `- [GitHub](${site.github}): source for everything listed here.`,
       `- [LinkedIn](${site.linkedin}): professional profile.`,
-      `- [Developers](${abs("/developers")}): every machine-readable surface and how to call it.`,
       `- [Privacy](${abs("/privacy")}): what this site stores and who it talks to.`,
     ]
       .filter((l) => l !== null)
