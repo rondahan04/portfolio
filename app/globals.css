@@ -7,42 +7,50 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  --background: #08090c;
-  --surface: #0f1116;
-  --surface-2: #14171e;
-  --border: #1e222c;
-  --border-strong: #2b3140;
-  --foreground: #e9eaee;
-  --muted: #8f95a3;
-  --muted-strong: #b6bbc7;
-  --accent: #7c9aff;
-  --accent-soft: #1a2138;
+  /* Emerald terminal (2026-12-11 redesign): green-black ground, emerald
+     accent, cyan as the second gradient stop. */
+  --background: #070d0c;
+  --surface: #0c1513;
+  --surface-2: #111d1a;
+  --border: #1a2925;
+  --border-strong: #273a35;
+  --foreground: #e6efec;
+  --muted: #8aa19a;
+  --muted-strong: #b5c6c0;
+  --accent: #34d399;
+  --accent-2: #22d3ee;
+  --accent-soft: #0f2a22;
+  /* Text on a filled accent button. Near-black green on emerald clears 9:1. */
+  --on-accent: #04201a;
 
-  --grid-line: rgba(255, 255, 255, 0.035);
-  --glow: rgba(124, 154, 255, 0.13);
-  --selection: rgba(124, 154, 255, 0.28);
+  --grid-line: rgba(255, 255, 255, 0.03);
+  --glow: rgba(52, 211, 153, 0.12);
+  --selection: rgba(52, 211, 153, 0.28);
 }
 
 :root[data-theme="light"] {
   color-scheme: light;
 
-  --background: #fbfbfd;
+  --background: #f7faf9;
   --surface: #ffffff;
-  --surface-2: #f3f4f8;
-  --border: #e4e6ed;
-  --border-strong: #cbd0dc;
-  --foreground: #14161c;
+  --surface-2: #eef4f2;
+  --border: #dde7e4;
+  --border-strong: #c3d2cd;
+  --foreground: #0e1a17;
   /* Both greys clear 4.5:1 on --background, so body copy and captions stay
      legible rather than turning into the usual washed-out light-mode grey. */
-  --muted: #61667a;
-  --muted-strong: #3b4050;
-  /* Darker than the dark-mode accent: #7c9aff only hits ~2:1 on white. */
-  --accent: #3355e0;
-  --accent-soft: #eaeefc;
+  --muted: #55675f;
+  --muted-strong: #33433d;
+  /* Darker than the dark-mode stops: #34d399 is ~1.9:1 on white. emerald-700
+     and cyan-700 both clear 5:1. */
+  --accent: #047857;
+  --accent-2: #0e7490;
+  --accent-soft: #e3f4ee;
+  --on-accent: #ffffff;
 
-  --grid-line: rgba(12, 18, 45, 0.055);
-  --glow: rgba(80, 110, 230, 0.1);
-  --selection: rgba(51, 85, 224, 0.18);
+  --grid-line: rgba(10, 40, 30, 0.055);
+  --glow: rgba(16, 185, 129, 0.1);
+  --selection: rgba(4, 120, 87, 0.18);
 }
 
 /* Tailwind v4 points `dark:` at prefers-color-scheme by default, but this site
@@ -61,7 +69,9 @@
   --color-muted: var(--muted);
   --color-muted-strong: var(--muted-strong);
   --color-accent: var(--accent);
+  --color-accent-2: var(--accent-2);
   --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--on-accent);
   /* Aliases for the shadcn token names the components under components/ui/
      are written against, mapped onto this site's palette. Without them those
      classes compile to nothing and the component renders unstyled text on an
@@ -110,6 +120,33 @@ body {
 
 ::selection {
   background: var(--selection);
+}
+
+/* The accent pair as one gradient: filled CTAs, small decorations, and the
+   name in the hero headline. */
+.bg-accent-gradient {
+  background-image: linear-gradient(135deg, var(--accent), var(--accent-2));
+}
+
+.text-accent-gradient {
+  background-image: linear-gradient(120deg, var(--accent), var(--accent-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* The disc behind the hero's code card: the reference's portrait circle,
+   with no portrait in it. */
+.hero-orb {
+  background:
+    radial-gradient(circle at 30% 25%, var(--accent-2), transparent 60%),
+    radial-gradient(circle at 60% 70%, var(--accent), transparent 70%);
+  opacity: 0.55;
+  filter: saturate(1.1);
+}
+
+:root[data-theme="light"] .hero-orb {
+  opacity: 0.35;
 }
 
 /* Per-project accent. A scope sets --accent-dark/--accent-light inline, and

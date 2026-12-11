@@ -18,8 +18,8 @@ const HOST = "https://github-readme-stats-five-rho-53.vercel.app";
 const SHARED = "hide_border=true&bg_color=00000000";
 
 const PALETTE = {
-  dark: { title: "7c9aff", text: "b6bbc7" },
-  light: { title: "3355e0", text: "3b4050" },
+  dark: { title: "34d399", text: "b5c6c0" },
+  light: { title: "047857", text: "33433d" },
 } as const;
 
 type Theme = keyof typeof PALETTE;

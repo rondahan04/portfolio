@@ -26,9 +26,9 @@ export default async function Icon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "#7c9aff",
+          background: "#34d399",
           borderRadius: 7,
-          color: "#08090c",
+          color: "#070d0c",
           fontSize: 23,
           fontFamily: "Geist",
           // Optical centring: the R sits slightly high otherwise.

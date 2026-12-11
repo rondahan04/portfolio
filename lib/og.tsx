@@ -51,11 +51,11 @@ export async function renderOgCard({
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          background: "#08090c",
+          background: "#070d0c",
           fontFamily: "Geist",
           padding: 72,
           // Accent rule down the left edge, the one bit of colour.
-          borderLeft: "12px solid #7c9aff",
+          borderLeft: "12px solid #34d399",
         }}
       >
         <div style={{ display: "flex", flexDirection: "column" }}>
@@ -63,7 +63,7 @@ export async function renderOgCard({
             style={{
               display: "flex",
               fontSize: 24,
-              color: "#8f95a3",
+              color: "#8aa19a",
               letterSpacing: 2,
               textTransform: "uppercase",
             }}
@@ -77,7 +77,7 @@ export async function renderOgCard({
               marginTop: 28,
               fontSize: titleSize,
               fontWeight: 600,
-              color: "#e9eaee",
+              color: "#e6efec",
               lineHeight: 1.05,
               letterSpacing: -3,
             }}
@@ -90,7 +90,7 @@ export async function renderOgCard({
               display: "flex",
               marginTop: 20,
               fontSize: 36,
-              color: "#7c9aff",
+              color: "#34d399",
               lineHeight: 1.25,
             }}
           >
@@ -104,7 +104,7 @@ export async function renderOgCard({
               style={{
                 display: "flex",
                 fontSize: 26,
-                color: "#b6bbc7",
+                color: "#b5c6c0",
                 lineHeight: 1.45,
                 maxWidth: 940,
               }}
@@ -118,7 +118,7 @@ export async function renderOgCard({
               display: "flex",
               marginTop: 28,
               fontSize: 24,
-              color: "#8f95a3",
+              color: "#8aa19a",
             }}
           >
             {site.url.replace("https://", "")}
