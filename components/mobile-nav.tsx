@@ -21,14 +21,14 @@ export function MobileNav({
     <details ref={ref} className="group relative md:hidden">
       <summary
         aria-label="Menu"
-        className="flex h-11 w-11 cursor-pointer list-none items-center justify-center rounded-lg text-muted transition-colors hover:text-foreground [&::-webkit-details-marker]:hidden"
+        className="-ml-2 flex h-11 w-11 cursor-pointer list-none items-center justify-center rounded-lg text-muted transition-colors hover:text-foreground [&::-webkit-details-marker]:hidden"
       >
         <Menu className="h-5 w-5 group-open:hidden" aria-hidden="true" />
         <X className="hidden h-5 w-5 group-open:block" aria-hidden="true" />
       </summary>
       <nav
         aria-label="Primary"
-        className="absolute right-0 top-12 w-48 rounded-xl border border-border bg-surface p-1.5 shadow-xl shadow-black/20"
+        className="absolute left-0 top-12 w-48 rounded-xl border border-border bg-surface p-1.5 shadow-xl shadow-black/20"
       >
         {items.map((item) => (
           <Link

@@ -16,15 +16,19 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-border/70 bg-background/80 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-        <Link
-          href="/"
-          className="flex min-h-11 items-center gap-2 text-[1.05rem] font-semibold tracking-tight text-foreground lg:min-h-0"
-        >
-          <span className="font-mono text-accent" aria-hidden="true">
-            &lt;/&gt;
-          </span>
-          {site.name.toLowerCase().replace(" ", "")}
-        </Link>
+        <div className="flex items-center gap-1">
+          {/* Menu button sits left of the logo on narrow screens. */}
+          <MobileNav items={nav} />
+          <Link
+            href="/"
+            className="flex min-h-11 items-center gap-2 text-[1.05rem] font-semibold tracking-tight text-foreground lg:min-h-0"
+          >
+            <span className="font-mono text-accent" aria-hidden="true">
+              &lt;/&gt;
+            </span>
+            {site.name.toLowerCase().replace(" ", "")}
+          </Link>
+        </div>
 
         {/* Five links fit from md up. Below that they move into MobileNav;
             every section is also one scroll away. */}
@@ -49,7 +53,6 @@ export function SiteHeader() {
             <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
           </a>
           <ThemeToggle />
-          <MobileNav items={nav} />
         </div>
       </div>
     </header>
