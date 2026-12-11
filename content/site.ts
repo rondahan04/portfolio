@@ -81,73 +81,48 @@ export type SkillGroup = {
   items: string[];
 };
 
+/**
+ * The toolkit, grouped the way the skills section draws it. Sourced from the
+ * CV, the languages and manifests across github.com/rondahan04 (Flask +
+ * MongoDB + NGINX microservices under Docker Compose in cloud-hw2-gym, GitHub
+ * Actions CI on PlantAI), plus REST APIs, Docker, Kubernetes, microservices
+ * and CI/CD added on the user's word (2026-12-11).
+ *
+ * Plain names: components/tech-icon.tsx maps a name to its mark, and the
+ * Markdown, llms.txt and JSON-LD variants read the same strings.
+ */
 export const skills: SkillGroup[] = [
   {
     label: "Languages",
-    items: [
-      "TypeScript",
-      "JavaScript",
-      "Python",
-      "Java",
-      "C",
-      "C#",
-      "SQL",
-      "Bash",
-      "HTML",
-      "CSS",
-    ],
+    items: ["Python", "TypeScript", "JavaScript", "Java", "C", "C#", "SQL", "Bash", "HTML", "CSS"],
   },
   {
-    label: "Frontend",
-    items: ["React", "Next.js", "React Native / Expo", "Tailwind CSS", "HTML5 Canvas"],
+    label: "Frontend & mobile",
+    items: ["React", "Next.js", "React Native", "Expo", "Tailwind CSS", "Vite"],
   },
   {
-    label: "Backend & data",
-    items: [
-      "FastAPI",
-      "Node.js",
-      "REST APIs",
-      "Job queues",
-      "PostgreSQL",
-      "Supabase",
-      "Firebase",
-    ],
+    label: "Backend & APIs",
+    items: ["Node.js", "FastAPI", "Flask", "REST APIs", "Microservices"],
   },
   {
-    label: "ML & computer vision",
-    items: ["YOLOv8", "OpenCV", "Keras / JAX", "EasyOCR", "MediaPipe", "Genetic algorithms"],
+    label: "Databases",
+    items: ["PostgreSQL", "Supabase", "MongoDB", "Firebase", "SQLite"],
   },
   {
-    label: "Testing & QA",
-    items: ["Manual testing", "Quality assurance", "Issue documentation", "Playwright"],
+    label: "DevOps & cloud",
+    items: ["Docker", "Kubernetes", "CI/CD", "GitHub Actions", "NGINX", "Vercel", "Render"],
   },
   {
-    label: "Fundamentals",
-    items: [
-      "Algorithms",
-      "Data structures",
-      "Object-oriented programming",
-      "Operating systems",
-      "Recursion",
-    ],
+    label: "AI & computer vision",
+    items: ["Claude API", "OpenAI API", "OpenCV", "YOLOv8", "MediaPipe", "Keras", "NumPy", "SciPy"],
   },
   {
-    label: "Tooling",
-    items: [
-      "Git & GitHub",
-      "Linux CLI",
-      "VS Code",
-      "IntelliJ",
-      "Xcode",
-      "Gradle",
-      "ESLint / Prettier",
-      "n8n",
-      "Vercel",
-    ],
+    label: "Testing & automation",
+    items: ["Jest", "pytest", "Playwright", "n8n"],
   },
   {
-    label: "AI workflow",
-    items: ["Claude Code", "Cursor", "Google AI Studio", "NotebookLM", "AI prompting"],
+    label: "Tools",
+    items: ["Git", "GitHub", "Forgejo", "Linux", "Xcode", "Gradle"],
   },
   {
     label: "Spoken languages",

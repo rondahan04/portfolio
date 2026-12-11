@@ -435,7 +435,11 @@ but its repo is missing the trained ball detector, so anything shipped must be
 labelled as output from a prior run. This was approach C in D1 and was **not**
 chosen; logged so the option is not lost.
 
-## ⬜ 25. Coverflow rack — verify trackpad swipe on real hardware (open since session 12f)
+## ✅ 25. Coverflow rack — OBSOLETE (2026-12-11)
+The coverflow was removed in the emerald redesign (TODO 29); projects are a
+plain card grid now, so there is no swipe to verify. Original note follows.
+
+### Coverflow rack — verify trackpad swipe on real hardware (open since session 12f)
 The project rack (`components/ui/coverflow-carousel.tsx`) now handles horizontal
 trackpad flicks via a native `{ passive: false }` wheel listener with velocity
 carry on settle. Simulated bursts pass in Playwright, but the user reported the
@@ -516,6 +520,29 @@ full walkthrough, and use a triptych-plus-strip layout rather than feature rows.
 time (22 screens + a 1.9MB clip), so check the live page paints and that the
 theme toggle swaps the screenshots, then `npm run verify:agents --
 https://www.rondahan.com`.
+
+## ✅ 29. Emerald redesign, reference layout — DONE (2026-12-11)
+User supplied a generic dev-portfolio reference (two-column hero with a code
+card, stat tiles, skill section, numbered project cards, contact band) and
+asked for its layout in other colours. Choices were theirs: palette **A
+Emerald terminal** (`#34d399` → `#22d3ee` on `#070d0c`; light mode
+`#047857` / `#0e7490`), **code card instead of a photo**, **all 5 projects
+in a grid**, and a skills list taken from GitHub + the CV plus REST APIs,
+Docker, Kubernetes, microservices and CI/CD on their word.
+
+- Section order follows the reference: hero, about, skills, projects,
+  contact. That puts `#work` lower than the session-8 inversion wanted
+  (~5.4k px on a phone); the hero's "View my work" CTA jumps straight to it.
+- **Honesty rules held.** The reference's "30+ clients / 100% satisfaction"
+  tiles became real numbers read from `content/` (projects count, PlantAI test
+  count, GPA, Code4Good start). Its testimonial became a "Currently" card.
+  Skill bars without invented percentages. Express was left out of skills -
+  PlantAI's server is plain `node:http`.
+- Removed: split-flap board, coverflow, `project-card`, and the `motion` dep.
+  Added `simple-icons` (CC0) for brand marks in `components/tech-icon.tsx`;
+  marks render in currentColor, not brand colours.
+- Favicon, OG images and the GitHub stats proxy colours moved to the new
+  palette too.
 
 ## ⬜ 27. Brand-name search does not surface the domain (open since 2026-09-01)
 A search for "Ron Dahan" returns 9 results and rondahan.com is not among them.

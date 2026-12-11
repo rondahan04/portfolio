@@ -22,14 +22,21 @@ const onServer = () => false;
  * keyboard activation all behave normally. Before mount it is a disabled
  * button rather than an href-less anchor, which would not be focusable.
  */
-export function WhatsAppButton({ className = "" }: { className?: string }) {
+export function WhatsAppButton({
+  className = "",
+  iconOnly = false,
+}: {
+  className?: string;
+  /** Mark only, name kept for screen readers - for a row of social icons. */
+  iconOnly?: boolean;
+}) {
   const hydrated = useSyncExternalStore(noopSubscribe, onClient, onServer);
   const href = hydrated ? `https://wa.me/${site.phoneParts.join("")}` : null;
 
   const label = (
     <>
       <WhatsAppMark />
-      WhatsApp
+      {iconOnly ? <span className="sr-only">WhatsApp</span> : "WhatsApp"}
     </>
   );
 
