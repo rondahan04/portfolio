@@ -65,6 +65,18 @@ export const site = {
       role: "Software Developer",
       org: "Code4Good",
       orgNote: "volunteer program",
+      // Public details from https://code4good.app/ (2026-12-11), used only in
+      // the JSON-LD. A Reichman University program, hence Herzliya.
+      orgDetails: {
+        url: "https://code4good.app/",
+        email: "code4good.idc@gmail.com",
+        locality: "Herzliya",
+        parent: "Reichman University",
+        sameAs: [
+          "https://www.linkedin.com/company/76635916",
+          "https://www.instagram.com/code4good_il/",
+        ],
+      },
       period: "03/2026 - present",
       detail:
         "Computer vision pipeline using SIFT feature matching and CLIPSeg for automated image segmentation and shoreline detection on an environmental research image database. Wrapped the models in a GUI so research institute staff could analyze images without machine learning knowledge.",

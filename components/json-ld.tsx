@@ -48,10 +48,26 @@ export function SiteJsonLd() {
       "@type": "Demand",
       name: site.availability,
     },
-    worksFor: site.experience.map((job) => ({
-      "@type": "Organization",
-      name: job.org,
-    })),
+    worksFor: site.experience.map((job) => {
+      const d = "orgDetails" in job ? job.orgDetails : undefined;
+      return {
+        "@type": "Organization",
+        name: job.org,
+        ...(d
+          ? {
+              url: d.url,
+              email: `mailto:${d.email}`,
+              address: {
+                "@type": "PostalAddress",
+                addressLocality: d.locality,
+                addressCountry: "IL",
+              },
+              parentOrganization: { "@type": "CollegeOrUniversity", name: d.parent },
+              sameAs: d.sameAs,
+            }
+          : {}),
+      };
+    }),
   };
 
   const website = {
