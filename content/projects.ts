@@ -1073,6 +1073,14 @@ export const projects: Project[] = [
       fit: "contain",
     },
 
+    // Square card art, like the other projects: both real n8n canvases,
+    // trimmed and stacked. A single 1400x396 graph was a thin strip in a
+    // square card.
+    coverArt: {
+      src: "/projects/automations-cover-art.webp",
+      alt: "Both n8n workflow graphs stacked: the flight price monitor above, the Telegram grocery bot below",
+    },
+
     media: [
       {
         src: "/projects/n8n-grocery-workflow.webp",

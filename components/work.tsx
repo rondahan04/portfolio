@@ -44,18 +44,23 @@ function ProjectTile({ project, index }: { project: Project; index: number }) {
       }
       className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-surface transition-[border-color,transform,box-shadow] duration-300 hover:-translate-y-1 hover:border-accent/50 hover:shadow-xl hover:shadow-black/20"
     >
-      <div className="relative aspect-[16/10] overflow-hidden border-b border-border bg-surface-2">
+      {/* Square, because every card's art is square: a wide box cropped
+          the titles off the top and bottom of each one. */}
+      <div className="relative aspect-square overflow-hidden border-b border-border bg-surface-2">
         {media?.src ? (
           <Image
             src={media.src}
             alt=""
             fill
             sizes="(min-width: 1024px) 360px, (min-width: 640px) 45vw, 92vw"
-            unoptimized={media.transparent}
+            // Card art is hand-made 24-55KB webp. Served as-is: the optimizer
+            // only made it smaller and blurrier, and on a cold cache the
+            // cards sat empty while it resized each one.
+            unoptimized
             className={
               contain
                 ? "object-contain p-8 transition-transform duration-500 group-hover:scale-[1.03]"
-                : "object-cover object-top transition-transform duration-500 group-hover:scale-[1.04]"
+                : "object-cover transition-transform duration-500 group-hover:scale-[1.04]"
             }
           />
         ) : null}
