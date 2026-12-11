@@ -247,3 +247,23 @@ body {
     transform: none;
   }
 }
+
+/* Brand marks (components/tech-icon.tsx): an SVG file used as a mask over
+   currentColor, so the mark follows the text colour like an inline icon. */
+.tech-mask {
+  display: inline-block;
+  flex-shrink: 0;
+  background-color: currentColor;
+  -webkit-mask: var(--mark) center / contain no-repeat;
+  mask: var(--mark) center / contain no-repeat;
+}
+
+/* Skills grid chip (app/page.tsx). A class rather than inline utilities
+   because the grid repeats it ~50 times in the HTML. */
+.skill-chip {
+  @apply inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface-2 px-2.5 py-1.5 text-[0.8rem] text-muted-strong transition-colors hover:border-accent/50 hover:text-foreground;
+}
+.skill-chip > svg,
+.skill-chip > .tech-mask {
+  @apply text-accent;
+}

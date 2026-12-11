@@ -190,13 +190,10 @@ export default function Home() {
                   <dd className="mt-4">
                     <ul className="flex flex-wrap gap-2">
                       {group.items.map((item) => (
-                        <li
-                          key={item}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface-2 px-2.5 py-1.5 text-[0.8rem] text-muted-strong transition-colors hover:border-accent/50 hover:text-foreground"
-                        >
-                          <span className="text-accent">
-                            <TechIcon name={item} className="h-3.5 w-3.5" />
-                          </span>
+                        // Styled by .skill-chip in globals.css: ~50 chips with the
+                        // utility string inline was ~10KB of repeated markup.
+                        <li key={item} className="skill-chip">
+                          <TechIcon name={item} className="h-3.5 w-3.5" />
                           {item}
                         </li>
                       ))}

@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import {
   siC,
   siClaude,
@@ -67,7 +68,7 @@ import {
  * colours fight the palette, and several (Next.js, Vercel, GitHub) are black
  * and would vanish on the dark ground.
  */
-const BRAND: Record<string, SimpleIcon> = {
+export const BRAND: Record<string, SimpleIcon> = {
   Python: siPython,
   TypeScript: siTypescript,
   JavaScript: siJavascript,
@@ -139,16 +140,16 @@ export function TechIcon({
 }) {
   const brand = BRAND[name];
   if (brand) {
+    // Drawn as a CSS mask over currentColor rather than an inline <svg>: the
+    // skills grid has ~50 marks, and inlining their paths put ~75KB of markup
+    // in the HTML (twice, counting the RSC payload) around ~4KB of text.
+    // `.tech-mask` in globals.css applies the mask from this one variable.
     return (
-      <svg
-        viewBox="0 0 24 24"
-        className={className}
-        fill="currentColor"
+      <span
         aria-hidden="true"
-        focusable="false"
-      >
-        <path d={brand.path} />
-      </svg>
+        className={`tech-mask ${className}`}
+        style={{ "--mark": `url(/tech-icons/${brand.slug}.svg)` } as CSSProperties}
+      />
     );
   }
   const Generic = GENERIC[name];
