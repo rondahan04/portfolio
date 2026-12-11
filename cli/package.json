@@ -1,0 +1,33 @@
+{
+  "name": "rondahan",
+  "version": "1.0.0",
+  "description": "Ron Dahan's card in your terminal. Run: npx rondahan",
+  "type": "module",
+  "bin": {
+    "rondahan": "index.js"
+  },
+  "files": [
+    "index.js",
+    "card.js"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "rondahan",
+    "ron-dahan",
+    "card",
+    "business-card",
+    "npx",
+    "cli",
+    "portfolio"
+  ],
+  "homepage": "https://www.rondahan.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rondahan04/portfolio.git",
+    "directory": "cli"
+  },
+  "author": "Ron Dahan (https://www.rondahan.com)",
+  "license": "MIT"
+}
