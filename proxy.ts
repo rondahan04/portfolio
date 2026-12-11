@@ -27,7 +27,9 @@ export const config = {
     // frame, and anything with a file extension - /sitemap.xml, /robots.txt,
     // /llms.txt and /ron-dahan-cv.pdf already serve a single correct type and
     // have nothing to negotiate.
-    "/((?!_next/|api/|github/|games/|md/|.*\\.).*)",
+    // `md(?:/|$)`: /md itself is already the Markdown home, and without the
+    // `$` arm a bare /md asking for Markdown was rewritten to /md/md (404).
+    "/((?!_next/|api/|github/|games/|md(?:/|$)|.*\\.).*)",
   ],
 };
 
