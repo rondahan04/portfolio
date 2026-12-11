@@ -154,10 +154,6 @@ for (const accept of [
   const md = await get("/md", MD);
   check("/md with Accept: text/markdown is 200", md.res.status === 200, `got ${md.res.status}`);
 
-  for (const path of ["/index.md", "/privacy.md", `/projects/${projects[0].slug}.md`]) {
-    const { res, body } = await get(path);
-    check(`${path}: markdown`, res.status === 200 && body.startsWith("# "), `got ${res.status}`);
-  }
 
   const card = await get("/.well-known/agent-card.json");
   const cardJson = JSON.parse(card.body);

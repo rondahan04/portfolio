@@ -317,7 +317,6 @@ export function llmsTxt(): string {
       `- [Markdown index](${abs("/md")}): this site as Markdown.`,
       `- [sitemap.xml](${abs("/sitemap.xml")}): every indexable URL.`,
       `- [robots.txt](${abs("/robots.txt")}): crawl rules.`,
-      `- Any page as Markdown by suffix: [index.md](${abs("/index.md")}), \`/projects/<slug>.md\`.`,
       `- [A2A agent card](${abs("/.well-known/agent-card.json")}): JSON-RPC \`SendMessage\` at ${abs("/api/a2a")} answers with the matching page as Markdown.`,
       `- [ARD catalog](${abs("/.well-known/ard.json")}): agentic resource discovery.`,
       "- WebMCP: pages register `get_profile`, `get_project` and `open_page` tools on `document.modelContext`.",

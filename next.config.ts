@@ -37,15 +37,6 @@ const nextConfig: NextConfig = {
     ];
   },
 
-  async rewrites() {
-    // Markdown by URL suffix: /index.md is the home page, /<page>.md any other.
-    // Same /md route the Accept negotiation in proxy.ts rewrites to.
-    return [
-      { source: "/index.md", destination: "/md" },
-      { source: "/privacy.md", destination: "/md/privacy" },
-      { source: "/projects/:slug.md", destination: "/md/projects/:slug" },
-    ];
-  },
 
   async redirects() {
     return [
