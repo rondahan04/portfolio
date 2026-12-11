@@ -129,6 +129,7 @@ test("AGENT_ROUTES matches the real route table", () => {
   assert.deepEqual(paths, [
     "/",
     ...projects.map((p) => `/projects/${p.slug}`),
+    "/developers",
     "/privacy",
   ]);
 });
