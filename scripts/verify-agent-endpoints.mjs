@@ -149,5 +149,42 @@ for (const accept of [
   }
 }
 
+// 7. Discovery surfaces added for the Ora rescan (2026-12-11).
+{
+  const md = await get("/md", MD);
+  check("/md with Accept: text/markdown is 200", md.res.status === 200, `got ${md.res.status}`);
+
+  for (const path of ["/index.md", "/privacy.md", `/projects/${projects[0].slug}.md`]) {
+    const { res, body } = await get(path);
+    check(`${path}: markdown`, res.status === 200 && body.startsWith("# "), `got ${res.status}`);
+  }
+
+  const card = await get("/.well-known/agent-card.json");
+  const cardJson = JSON.parse(card.body);
+  check("agent card: 200 with skills", card.res.status === 200 && cardJson.skills?.length > 0);
+
+  const ard = await get("/.well-known/ard.json");
+  check("ard.json: 200 with entries", ard.res.status === 200 && JSON.parse(ard.body).entries?.length > 0);
+
+  const res = await fetch(base + "/api/a2a", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      jsonrpc: "2.0",
+      id: 1,
+      method: "SendMessage",
+      params: { message: { messageId: "m1", role: "ROLE_USER", parts: [{ text: projects[0].title }] } },
+    }),
+  });
+  const rpc = await res.json();
+  check(
+    "A2A SendMessage answers with the named project",
+    rpc.result?.message?.parts?.[0]?.text?.startsWith(`# ${projects[0].title}`),
+  );
+
+  const home = await get("/", "text/html");
+  check("home: Link header names ard.json", (home.res.headers.get("link") ?? "").includes("ard.json"));
+}
+
 console.log(`\n${failures === 0 ? "All checks passed." : `${failures} check(s) failed.`}`);
 process.exit(failures === 0 ? 0 : 1);

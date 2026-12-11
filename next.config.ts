@@ -20,8 +20,30 @@ const nextConfig: NextConfig = {
         // edge. The negotiated Markdown response - the one an agent actually
         // receives - carries Vary from the route handler either way.
         source: "/((?!_next/).*)",
-        headers: [{ key: "Vary", value: "Accept" }],
+        headers: [
+          { key: "Vary", value: "Accept" },
+          // RFC 8288: the machine-readable surfaces, for clients that read
+          // headers before (or instead of) the body.
+          {
+            key: "Link",
+            value: [
+              '</sitemap.xml>; rel="sitemap"',
+              '</llms.txt>; rel="describedby"; type="text/markdown"',
+              '</.well-known/ard.json>; rel="ard"',
+            ].join(", "),
+          },
+        ],
       },
+    ];
+  },
+
+  async rewrites() {
+    // Markdown by URL suffix: /index.md is the home page, /<page>.md any other.
+    // Same /md route the Accept negotiation in proxy.ts rewrites to.
+    return [
+      { source: "/index.md", destination: "/md" },
+      { source: "/privacy.md", destination: "/md/privacy" },
+      { source: "/projects/:slug.md", destination: "/md/projects/:slug" },
     ];
   },
 

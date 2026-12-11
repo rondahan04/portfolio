@@ -5,6 +5,9 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { site } from "@/content/site";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { WebMcpTools } from "@/components/webmcp-tools";
+import { projects } from "@/content/projects";
+import { AGENT_ROUTES } from "@/lib/agent-content";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -110,6 +113,10 @@ export default function RootLayout({
           {children}
         </main>
         <SiteFooter />
+        <WebMcpTools
+          projects={projects.map((p) => ({ slug: p.slug, title: p.title }))}
+          pages={AGENT_ROUTES.map((r) => r.path)}
+        />
       </body>
     </html>
   );
