@@ -319,7 +319,7 @@ export function llmsTxt(): string {
       `- [robots.txt](${abs("/robots.txt")}): crawl rules.`,
       `- [A2A agent card](${abs("/.well-known/agent-card.json")}): JSON-RPC \`SendMessage\` at ${abs("/api/a2a")} answers with the matching page as Markdown.`,
       `- [ARD catalog](${abs("/.well-known/ard.json")}): agentic resource discovery.`,
-      "- WebMCP: pages register `get_profile`, `get_project` and `open_page` tools on `document.modelContext`.",
+      "- WebMCP: pages register `list_pages`, `search_site`, `get_profile`, `get_project` and `open_page` tools on `document.modelContext`.",
     ].join("\n"),
   ]);
 }

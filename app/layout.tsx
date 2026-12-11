@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import { SiteBackdrop } from "@/components/site-backdrop";
 import { Geist, Geist_Mono } from "next/font/google";
-import { site } from "@/content/site";
+import { site, skills } from "@/content/site";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { WebMcpTools } from "@/components/webmcp-tools";
@@ -19,6 +19,13 @@ const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
 });
+
+/** What the WebMCP search_site tool matches on, beyond title and summary. */
+function keywordsFor(path: string): string {
+  if (path === "/") return skills.flatMap((g) => g.items).join(" ");
+  const project = projects.find((p) => `/projects/${p.slug}` === path);
+  return project ? [...project.tags, ...project.stack.flatMap((s) => s.items)].join(" ") : "";
+}
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -115,7 +122,7 @@ export default function RootLayout({
         <SiteFooter />
         <WebMcpTools
           projects={projects.map((p) => ({ slug: p.slug, title: p.title }))}
-          pages={AGENT_ROUTES.map((r) => r.path)}
+          pages={AGENT_ROUTES.map(({ path, title, note }) => ({ path, title, note, keywords: keywordsFor(path) }))}
         />
       </body>
     </html>
